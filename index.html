@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<title>KTEC GAUGE · BLE Portal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#050a14;--panel:#0b1a2e;--line:#173252;--cyan:#00e5ff;--muted:#8aa0c2;--ok:#28ff8c;--bad:#ff5c6c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(750px 380px at 80% 0%,#073348 0,transparent 60%),var(--bg);color:#e8f1ff;font:16px/1.5 system-ui,"Noto Sans Thai",sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:25px;margin:0}h2{font-size:18px;margin:0}.muted{color:var(--muted)}a{color:var(--cyan)}
+.panel{background:linear-gradient(180deg,var(--panel),#08111f);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}button{border:1px solid #16718b;background:#073047;color:var(--cyan);border-radius:10px;padding:11px 18px;font:600 15px system-ui;cursor:pointer}
+button.primary{background:var(--cyan);color:#021018;border-color:var(--cyan)}button:disabled{opacity:.45;cursor:not-allowed}
+#status{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);overflow-wrap:anywhere}
+#status.ok{color:var(--ok);border-color:#1a704d}#status.bad{color:var(--bad);border-color:#77313a}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.metric{background:#050d19;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:104px}
+.metric small{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;color:var(--cyan);font:700 clamp(22px,4vw,34px)/1.2 ui-monospace,Consolas,monospace;margin-top:8px;overflow-wrap:anywhere}.metric em{font-style:normal;color:var(--muted);font-size:12px}
+.note{font-size:14px;color:var(--muted);line-height:1.75}.foot{padding:24px 0;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px}.panel{padding:14px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div><h1>KTEC <span style="color:var(--cyan)">GAUGE</span></h1><div class="muted">New BLE Portal · ECU Live Monitor</div></div><span class="muted">Bluetooth LE · No gauge Wi-Fi</span></div>
+<section class="panel">
+ <div class="actions"><button class="primary" id="connect">CONNECT BLUETOOTH</button><button id="disconnect" disabled>DISCONNECT</button></div>
+ <div id="status" role="status" aria-live="polite">ยังไม่ได้เชื่อมต่อเกจ</div>
+ <p class="note">เปิดหน้านี้ผ่าน HTTPS บน Chrome หรือ Microsoft Edge จากนั้นกด CONNECT BLUETOOTH แล้วเลือกอุปกรณ์ชื่อ KTEC-GAUGE</p>
+</section>
+<section class="panel">
+ <div class="top"><h2>LIVE ECU DATA</h2><span class="muted" id="updated">Waiting for data</span></div>
+ <div class="grid">
+  <div class="metric"><small>ENGINE RPM</small><strong id="rpm">--</strong><em>rpm</em></div>
+  <div class="metric"><small>THROTTLE POSITION</small><strong id="tps">--</strong><em>%</em></div>
+  <div class="metric"><small>COOLANT / ECT</small><strong id="ect">--</strong><em>°C</em></div>
+  <div class="metric"><small>AFR</small><strong id="afr">--</strong><em>ratio</em></div>
+  <div class="metric"><small>BATTERY</small><strong id="batt">--</strong><em>V</em></div>
+  <div class="metric"><small>SPEED</small><strong id="speed">--</strong><em>km/h</em></div>
+  <div class="metric"><small>INTAKE TEMP</small><strong id="iat">--</strong><em>°C</em></div>
+  <div class="metric"><small>MAP</small><strong id="map">--</strong><em>kPa</em></div>
+ </div>
+</section>
+<section class="panel note">
+ <b>การรองรับ</b><br>
+ • Web Bluetooth ต้องเปิดผ่าน HTTPS และใช้เบราว์เซอร์ Chromium ที่รองรับ (Chrome/Edge บนคอมพิวเตอร์และ Android)<br>
+ • iPhone/iPad Safari ไม่รองรับ Web Bluetooth ทั่วไป<br>
+ • เฟิร์มแวร์ ESP32-C3 ต้องติดตั้ง BLE GATT service ตาม UUID และส่ง JSON ตามรูปแบบที่ระบุใน README<br>
+ • หน้านี้เป็นเว็บใหม่แยกจาก KTEC Portal เดิม ไม่แก้ไขไฟล์เดิมใน Repository
+</section>
+<div class="foot">KTEC BLE Portal · Independent project</div>
+</main>
+<script src="ble-client.js"></script>
+</body></html>

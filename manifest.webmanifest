@@ -1,0 +1,9 @@
+{
+  "name": "KTEC BLE Gauge Portal",
+  "short_name": "KTEC Gauge",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050a14",
+  "theme_color": "#050a14",
+  "description": "KTEC live gauge monitor over Bluetooth LE"
+}
