@@ -4,6 +4,23 @@
  */
 (() => {
   'use strict';
+  // Opened inside index.html: reuse its Bluetooth connection.
+  let host=null;try{if(parent!==window&&parent.KtecBle)host=parent}catch(e){}
+  if(host){
+    window.KtecBle=host.KtecBle;window.fetch=(i,o)=>host.fetch(i,o);window.XMLHttpRequest=host.XMLHttpRequest;
+    addEventListener('click',e=>{const a=e.target.closest('a[href="./"]');if(a){e.preventDefault();host.ktecClose()}},true);
+    return;
+  }
+  window.ktecClose=()=>{const o=document.getElementById('ktecOver');if(o)o.remove()};
+  window.ktecOpen=p=>{
+    if(p[0]==='/'){if(window.KtecBle.isConnected)alert('เมนูนี้ใช้ได้เฉพาะ Wi-Fi ของเกจ');else location.href=p;return}
+    if(location.protocol==='file:'){location.href=p;return}
+    window.ktecClose();
+    const o=document.createElement('div');o.id='ktecOver';o.style.cssText='position:fixed;inset:0;z-index:999;background:#000;display:flex;flex-direction:column';
+    const b=document.createElement('button');b.textContent='← กลับหน้าปัด';b.style.cssText='padding:10px;background:#132248;color:#fff;border:0';b.onclick=window.ktecClose;
+    const f=document.createElement('iframe');f.src=p;f.style.cssText='flex:1;border:0;width:100%';
+    o.append(b,f);document.body.appendChild(o);
+  };
   const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -231,8 +248,10 @@
   const nativeFetch=window.fetch.bind(window);
   window.fetch=function(input,init){
     const raw=typeof input==='string'?input:(input&&input.url)||'';
-    let u;try{u=new URL(raw,location.href)}catch(e){return nativeFetch(input,init)}
-    if(!connected||u.origin!==location.origin)return nativeFetch(input,init);
+    // '/fl/s' style paths are gauge requests; do not resolve them against file:///C:/...
+    const local=raw[0]==='/'&&raw[1]!=='/';
+    let u;try{u=new URL(raw,local?'http://ktec.local':location.href)}catch(e){return nativeFetch(input,init)}
+    if(!connected||(!local&&u.origin!==location.origin))return nativeFetch(input,init);
     const path=u.pathname+u.search,method=((init&&init.method)||'GET').toUpperCase();
     if(path.startsWith('/fl/go?')){
       const q=new URLSearchParams(u.search),name=q.get('f')||'',real=q.get('m')==='real';

@@ -40,7 +40,7 @@ function sz(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1
 function tm(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function chip(t,c){return '<span class="chip '+c+'">'+t+'</span>'}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function A(u,cb){fetch(u).then(function(r){return r.json()}).then(function(j){$('fm').textContent=j.msg;if(cb)cb(j);poll()}).catch(function(){$('fm').textContent='CONNECTION ERROR'})}
+function A(u,cb){fetch(u).then(function(r){return r.json()}).then(function(j){$('fm').textContent=j.msg;if(cb)cb(j);poll()}).catch(function(e){$('fm').textContent='CONNECTION ERROR: '+(e&&e.message||e)})}
 function go(n,real){
  var u='/fl/go?f='+encodeURIComponent(n)+'&m='+(real?'real':'sim');
  if(real){
