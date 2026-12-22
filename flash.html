@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KTEC FLASH</title><style>
+*{box-sizing:border-box}html{min-height:100%}
+body{margin:0;background:#000;color:#e6edf3;font:clamp(12px,1.9vmin,16px) 'Arial Narrow','Roboto Condensed','Oswald','Segoe UI',system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+h1{flex:none;font-size:1.3em;margin:2px 0 6px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;border-bottom:1px solid #26262b;padding:2px 0 8px;letter-spacing:.2em}
+a{color:var(--a);text-decoration:none;font-size:.95em}
+.wrap{flex:none;display:grid;gap:8px;align-items:start;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"c" "u" "r" "f"}
+@media (min-aspect-ratio:11/10){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto;grid-template-areas:"c f" "u f" "r f"}}
+.card{background:#000;border:1px solid #3a3a40;padding:.7em;min-width:0;overflow-wrap:anywhere;border-radius:2px;box-shadow:none}
+#cc{grid-area:c}#cu{grid-area:u}#run{grid-area:r}#cf{grid-area:f;display:flex;flex-direction:column}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:3px 10px;border-radius:2px;border:1px solid #3a3a40;background:#0c0c0e;font-size:.9em}
+.ok{background:#000;color:#28ff3c;border-color:#28ff3c}.bad{background:#000;color:#ff3030;border-color:#ff3030}.warn{background:#000;color:#ffd21e;border-color:#ffd21e}
+button,.bt{background:#0c0c0e;color:#fff;border:1px solid #3a3a40;border:0;padding:.55em 1.1em;font-size:1em;font-weight:600;letter-spacing:.1em;cursor:pointer;border-radius:2px}
+button{margin:2px 0}button:disabled{opacity:.4;cursor:not-allowed}.r{background:#0c0c0e;color:#ff3030;border:1px solid #ff3030}.g{background:#0c0c0e;color:#dfe8f5;border:1px solid #3a3a40}.o{background:#0c0c0e;color:var(--a);border:1px solid var(--a)}
+input[type=file]{width:100%;margin:.5em 0;color:#e6edf3}
+.bar{height:.9em;background:#1a2230;border-radius:2px;overflow:hidden;margin:.5em 0}.bar>i{display:block;height:100%;width:0;background:var(--a);transition:width .3s}
+#fl{max-height:55dvh;overflow:auto;margin-top:4px}
+.f{display:flex;align-items:center;gap:8px;padding:.5em 0;border-top:1px solid #26262b;flex-wrap:wrap}
+.f:first-child{border-top:0}.fn{flex:1;min-width:120px;word-break:break-all}.fs{color:#8a8a92;font-size:.85em}
+.m{min-height:1.2em;font-size:.95em;color:#8a8a92;overflow-wrap:anywhere;white-space:normal}.big{font-size:1.6em;font-weight:600;line-height:1.2}
+
+:root{--a:#ff8c14}h1,h3{font-style:italic;font-weight:700}button,.bt{font-style:italic}h1{border-bottom-color:#3a3a40}</style></head><body><script src="ble-client-v5.js"></script>
+<h1>KTEC FLASH<span><a href="/tune">TUNE</a> &nbsp; <a href="/">&larr; GAUGE</a></span></h1>
+<div class=wrap>
+<div class=card id=cc><div class=chips id=chips></div></div>
+<div class=card><b id=bleStatus>BLUETOOTH NOT CONNECTED</b> <button onclick="ktecConnect()">CONNECT BLUETOOTH</button></div><div class=card id=cu><b>1. Upload .bin to gauge memory (no SD card needed)</b>
+<input type=file id=fi onchange=pick()><div class=m id=pi>No file selected</div><button id=ub onclick=up()>UPLOAD</button> <button id=ub3 class=o onclick="upgo(1)">UPLOAD + FLASH</button> <button id=ub4 class=g onclick="upgo(0)">UPLOAD + SIM</button>
+<div class=bar><i id=ub2></i></div><div class=m id=um></div></div>
+<div class=card id=run style="display:none"><b id=rt>FLASH</b>
+<div class=big id=rp>0%</div><div class=bar><i id=rb></i></div>
+<div class=m id=ri></div><button class=r id=sb onclick="A('/fl/stop')">STOP</button></div>
+<div class=card id=cf><b style="display:flex;justify-content:space-between;align-items:center">2. Files on gauge
+<button class=g onclick="A('/fl/scan')">RESCAN</button></b><div id=fl></div><div class=m id=fm></div></div>
+</div>
+<script>
+var S={},upl=0;
+function $(i){return document.getElementById(i)}
+function sz(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB'}
+function tm(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function chip(t,c){return '<span class="chip '+c+'">'+t+'</span>'}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function A(u,cb){fetch(u).then(function(r){return r.json()}).then(function(j){$('fm').textContent=j.msg;if(cb)cb(j);poll()}).catch(function(){$('fm').textContent='CONNECTION ERROR'})}
+function go(n,real){
+ var u='/fl/go?f='+encodeURIComponent(n)+'&m='+(real?'real':'sim');
+ if(real){
+  if(!confirm('REAL FLASH: '+n+'\nDo NOT turn off ignition / disconnect power during flashing.\nContinue?'))return;
+  var t=prompt('Type FLASH to confirm');if(t!=='FLASH'){$('fm').textContent='CANCELLED';return}
+  u+='&c=FLASH'}
+ A(u)}
+function del(n){if(confirm('Delete '+n+' from gauge?'))A('/fl/del?f='+encodeURIComponent(n))}
+function draw(){
+ var s=S,c='';
+ c+=chip(s.sd?'STORAGE OK':'NO STORAGE',s.sd?'ok':'bad');
+ c+=chip(s.proto?'PROTOCOL SET':'PROTOCOL NOT SET (SIM ONLY)',s.proto?'ok':'warn');
+ c+=chip(s.block?('REAL BLOCKED: '+esc(s.block)):'REAL READY',s.block?'warn':'ok');
+ $('chips').innerHTML=c;
+ var run=s.busy||s.st>=2;
+ $('run').style.display=(s.st>0||s.busy)?'block':'none';
+ var names=['IDLE','RUNNING','DONE','ERROR','CANCELLED'];
+ $('rt').textContent=(s.real?'REAL':'SIM')+' - '+esc(s.cur||'')+' - '+names[s.st||0];
+ $('rp').textContent=s.pct+'%';$('rb').style.width=s.pct+'%';
+ $('ri').textContent=(s.ph||'')+'  '+sz(s.done)+' / '+sz(s.total)+'  '+tm(s.el)+(s.bps?'  '+(s.bps/1024).toFixed(2)+' KB/s ('+(s.bps/1048576).toFixed(4)+' MB/s)':'')+(s.msg?'  '+s.msg:'');
+ $('sb').style.display=s.busy?'inline-block':'none';
+ var h='';
+ if(!s.files||!s.files.length)h='<div class=m>No .bin files yet - upload one above</div>';
+ else s.files.forEach(function(f){
+  var n=esc(f.n),j=JSON.stringify(f.n).replace(/"/g,'&quot;');
+  h+='<div class=f><div class=fn>'+n+'<div class=fs>'+sz(f.s)+' &middot; SIM ~'+tm(f.t)+'</div></div>'
+  +'<button class=g '+(s.busy?'disabled':'')+' onclick="go('+j+',0)">SIM</button>'
+  +'<button class=o '+(s.busy||s.block?'disabled':'')+' onclick="go('+j+',1)">FLASH</button>'
+  +'<button class=r '+(s.busy?'disabled':'')+' onclick="del('+j+')">DEL</button></div>'});
+ $('fl').innerHTML=h;
+ $('ub').disabled=upl||s.busy;$('ub3').disabled=upl||s.busy||!!s.block;$('ub4').disabled=upl||s.busy;
+}
+function poll(){if(upl)return;fetch('/fl/s').then(function(r){return r.json()}).then(function(j){S=j;draw()}).catch(function(){})}
+function pick(){var f=$('fi').files[0];$('pi').textContent=f?(f.name+' ('+sz(f.size)+')'):'No file selected'}
+function upgo(real){
+ var f=$('fi').files[0];if(!f){$('um').textContent='Choose a .bin file first';return}
+ if(!/\.bin$/i.test(f.name)){$('um').textContent='Only .bin files';return}
+ if(S.busy){$('um').textContent='BUSY: FLASH IN PROGRESS';return}
+ if(real){
+  if(S.block){$('um').textContent='REAL BLOCKED: '+S.block;return}
+  if(!confirm('UPLOAD + REAL FLASH: '+f.name+'\nDo NOT turn off ignition / disconnect power during flashing.\nContinue?'))return;
+  var t=prompt('Type FLASH to confirm');if(t!=='FLASH'){$('um').textContent='CANCELLED';return}}
+ up(function(nm){A('/fl/go?f='+encodeURIComponent(nm)+(real?'&m=real&c=FLASH':'&m=sim'))})}
+function up(cb){
+ var f=$('fi').files[0];if(!f){$('um').textContent='Choose a .bin file first';return}
+ if(!/\.bin$/i.test(f.name)){$('um').textContent='Only .bin files';return}
+ if(window.KtecBle&&KtecBle.isConnected){
+  upl=1;$('ub').disabled=true;$('ub2').style.width='0';$('um').textContent='Bluetooth: preparing file...';
+  KtecBle.uploadFile(f,function(p,done,total){$('ub2').style.width=p+'%';$('um').textContent='Bluetooth upload '+p+'% ('+sz(done)+' / '+sz(total)+')'})
+   .then(function(j){upl=0;$('ub2').style.width='100%';$('um').textContent='OK: '+j.name;$('fi').value='';pick();if(cb)A('/fl/scan',function(){cb(j.name)});else A('/fl/scan')})
+   .catch(function(e){upl=0;$('um').textContent='BLE UPLOAD FAILED: '+(e.message||e);poll()});
+  return;
+ }
+ var fd=new FormData();fd.append('f',f,f.name);
+ var x=new XMLHttpRequest();upl=1;$('ub').disabled=true;$('ub2').style.width='0';$('um').textContent='Uploading...';
+ x.upload.onprogress=function(e){if(e.lengthComputable){var p=Math.round(e.loaded*100/e.total);$('ub2').style.width=p+'%';$('um').textContent='Uploading '+p+'% ('+sz(e.loaded)+' / '+sz(e.total)+')'}};
+ x.upload.onload=function(){$('ub2').style.width='100%';$('um').textContent='Sent 100% - saving, please wait...'};
+ x.timeout=180000;
+ x.onload=function(){upl=0;var j={};try{j=JSON.parse(x.responseText)}catch(e){j={ok:false,msg:'BAD RESPONSE'}}
+  $('um').textContent=(j.ok?'OK: ':'FAILED: ')+j.msg;
+  if(j.ok){var nm=j.name||f.name.replace(/^.*[\\\/]/,'').replace(/ /g,'_').replace(/[^A-Za-z0-9._-]/g,'');$('fi').value='';pick();
+   if(cb)A('/fl/scan',function(){cb(nm)});else A('/fl/scan')}else poll()};
+ x.onerror=function(){upl=0;$('um').textContent='UPLOAD ERROR (connection lost) - check the list below, the file may have been saved';A('/fl/scan')};
+ x.ontimeout=function(){upl=0;$('um').textContent='TIMEOUT - no reply from gauge. Press RESCAN to check whether the file was saved';poll()};
+ x.open('POST','/up');x.send(fd)}
+poll();setInterval(poll,1000);
+</script><script>fetch('/s',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var A=[[40,140,255],[255,40,40],[40,230,90],[40,220,255],[255,140,20],[255,220,0],[255,70,170],[170,90,255],[235,235,245]],c=A[j.s.acc];if(j.s.rgb)c=null;if(c)document.documentElement.style.setProperty('--a','rgb('+c+')')}).catch(function(){})</script></body></html>

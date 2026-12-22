@@ -1,0 +1,708 @@
+<!doctype html><html lang=th><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KTEC TUNE</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#e6edf3;font:15px 'Arial Narrow','Roboto Condensed','Oswald','Segoe UI',system-ui,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 24px max(8px,env(safe-area-inset-left))}
+h1{font-size:1.3em;margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26262b;padding:2px 0 8px;letter-spacing:.2em}
+a{color:var(--a);text-decoration:none;font-size:.8em;letter-spacing:0}
+.card{background:#000;border:1px solid #3a3a40;padding:.7em;border-radius:2px;margin-bottom:8px;max-width:1500px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{padding:3px 10px;border-radius:2px;border:1px solid #3a3a40;background:#0c0c0e;font-size:.9em}
+.ok{background:#000;color:#28ff3c;border-color:#28ff3c}.bad{background:#000;color:#ff3030;border-color:#ff3030}.warn{background:#000;color:#ffd21e;border-color:#ffd21e}
+button{background:#0c0c0e;color:#fff;border:1px solid #3a3a40;border:0;padding:.45em .9em;font:inherit;font-weight:600;letter-spacing:.05em;cursor:pointer;border-radius:2px;margin:2px 0}
+button:disabled{opacity:.4}.g{background:#0c0c0e;color:#dfe8f5;border:1px solid #3a3a40}.o{background:#0c0c0e;color:var(--a);border:1px solid var(--a)}.r{background:#0c0c0e;color:#ff3030;border:1px solid #ff3030}.on{background:var(--a);color:#000}
+input,select,textarea{background:#000;color:#e6edf3;border:1px solid #3a3a40;border-radius:2px;padding:.4em .5em;font:inherit;max-width:100%}
+input[type=file]{border:0;padding:0}.m{min-height:1.2em;color:#8a8a92;font-size:.92em;margin-top:4px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1}
+.sc{overflow:auto;max-height:62vh;border:1px solid #26262b;border-radius:2px}
+#wrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:8px;align-items:start}
+#wrap>.card{margin-bottom:0;min-width:0}
+@media(max-width:820px){#wrap{grid-template-columns:1fr}}
+#tw.cl #tv{display:none}
+#tv{max-height:70vh;overflow:auto;margin-top:6px;border:1px solid #26262b;border-radius:2px;background:#000}
+@media(max-width:820px){#tv{max-height:36vh}}
+.fo{padding:6px 8px;cursor:pointer;background:#0c0c0e;border-bottom:1px solid #26262b;font-weight:600;display:flex;gap:6px;align-items:center;position:sticky;top:0;z-index:1}.fo i{margin-left:auto;font-style:normal;color:#8a8a92;font-weight:400;font-size:.85em}
+.it{padding:6px 8px 6px 20px;cursor:pointer;border-bottom:1px solid #141b27;display:flex;gap:8px;align-items:baseline}.it:hover{background:#161618}.it.on{background:#2a1a00;color:var(--a)}.it small{margin-left:auto;color:#6e7a8a;white-space:nowrap;font-size:.78em}
+.it span{overflow:hidden;text-overflow:ellipsis}
+#mt{margin:2px 0 6px}#mt b{font-size:1.1em;color:var(--a)}#mt .m{margin-top:1px}
+table.g{border-collapse:collapse;font-family:ui-monospace,Consolas,monospace;font-size:calc(12px*var(--z,1))}
+table.g td,table.g th{border:1px solid #26262b;padding:calc(5px*var(--z,1)) calc(4px*var(--z,1));min-width:calc(42px*var(--z,1));text-align:center;white-space:nowrap}
+#gr.ft{height:62vh;overflow:auto}#gr.ft table.g{table-layout:fixed}#gr.ft table.g td,#gr.ft table.g th{min-width:0;padding:calc(1px*var(--z,1)) 1px;overflow:hidden}
+#bhc{display:none}
+#ed.fz{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;margin:0;border-radius:0;max-width:none;display:flex;flex-direction:column;overflow:auto;background:#000;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+#ed.fz #bhc{display:inline-block}#ed.fz #p0[style*="block"]{display:flex!important;flex-direction:column;flex:1 1 0%}
+#ed.fz #gr{flex:1 1 0%;min-height:45dvh;max-height:none;height:auto}
+#ed.fz.hc .tabs,#ed.fz.hc #mt .m{display:none}#ed.fz.hc #p0>*:not(#zbar):not(#gr):not(#mt){display:none!important}
+table.g th{background:#0c0c0e;color:#ddd;cursor:pointer;position:sticky;z-index:2}
+table.g th.cx{top:0}table.g th.rx{left:0;z-index:1}table.g th.cn{top:0;left:0;z-index:3}
+#gr{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#gr td.c{touch-action:none}#gr.sc2 td.c{touch-action:auto}
+#atv table.g td{font-size:11px;min-width:38px}
+td.c{cursor:cell}td.ch{outline:2px solid #ff8a3d;outline-offset:-2px}td.sl{background:var(--a)!important;color:#04141a}td.cu{box-shadow:inset 0 0 0 2px #fff}
+td.lt1{box-shadow:inset 0 0 0 2px rgba(86,211,100,.35)}td.lt2{box-shadow:inset 0 0 0 2px rgba(86,211,100,.65)}td.lt3{box-shadow:inset 0 0 0 3px rgba(86,211,100,.95)}
+#gr{position:relative}#lvd{position:absolute;display:none;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff3b3b;border:2px solid #fff;pointer-events:none;z-index:2;left:0;top:0}
+td.lw{box-shadow:inset 0 0 0 1px rgba(255,209,102,.75)}td.lv{outline:3px solid #ffd166;outline-offset:-3px;box-shadow:0 0 10px #ffd166;font-weight:700}table.g th.lh{background:#5a4510;color:#ffd166}
+#lvi{margin:4px 0}#axp{border:1px solid #3a3a40;border-radius:10px;padding:8px;background:#000}#axp h4{margin:6px 0 4px;color:var(--a);font-size:1em}
+.hr{font:12px ui-monospace,Consolas,monospace;white-space:pre;line-height:1.9}.hr b{color:#8a8a92;cursor:pointer;font-weight:400}
+.hb{cursor:pointer;padding:2px 1px}.hb.ch{background:#ff8a3d;color:#1a0d02}.hb.sel{outline:1px solid var(--a)}.as{color:#8a8a92}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.fg label{font-size:.8em;color:#8a8a92;display:flex;flex-direction:column;gap:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cr{display:flex;gap:8px;padding:.4em 0;border-top:1px solid #26262b;cursor:pointer;font:12px ui-monospace,Consolas,monospace;flex-wrap:wrap}
+.bar{height:.8em;background:#1a2230;border-radius:2px;overflow:hidden;margin:.4em 0}.bar>i{display:block;height:100%;width:0;background:var(--a)}
+#cv{display:none;width:100%;height:270px;margin-top:8px;background:#000;border:1px solid #26262b;border-radius:2px;touch-action:none}
+.sm{padding:.3em .7em;font-size:.92em}
+
+:root{--a:#ff8c14}h1,h3{font-style:italic;font-weight:700}button,.bt{font-style:italic}h1{border-bottom-color:#3a3a40}</style></head><body><div style="padding:8px;background:#111;color:#fff"> <b id=bleStatus>BLUETOOTH NOT CONNECTED</b> <button onclick="ktecConnect()">CONNECT BLUETOOTH</button> <small>Live telemetry uses BLE; binary file editing transfers still require Wi-Fi.</small></div><script src="ble-client-v5.js"></script>
+<h1>KTEC TUNE<span><a href="/flash">FLASH</a> &nbsp; <a href="/">&larr; GAUGE</a></span></h1>
+
+<div class=card><b>1. FILES &middot; เลือกไฟล์ .bin และ .xdf (เลือกพร้อมกันได้)</b>
+<div class=row><select id=fs style="flex:1;min-width:150px"></select><button onclick=ld()>LOAD FROM GAUGE</button><button class=g onclick=rs()>RESCAN</button></div>
+<div class=row><input type=file id=lf multiple accept=".bin,.xdf,.xml,application/octet-stream" onchange=lo()></div>
+<div class=chips id=chips></div><div class=m id=st>ยังไม่ได้เปิดไฟล์ / No file loaded</div></div>
+
+<div class=card><b>ECU &middot; ตรวจกล่อง + ชุดตารางในตัวเกจ</b>
+<div class=row style="margin-top:4px"><button onclick=ecuAuto()>AUTO: ตรวจกล่อง + โหลดไฟล์ + ตาราง</button><button class=g onclick=ecuRead()>DETECT ECU</button></div>
+<div class=chips id=ec_c></div><div class=m id=ec_m>ต่อสาย K-line เปิดสวิตช์รถ แล้วกด DETECT ECU (หรือ AUTO ทีเดียวจบ)</div>
+<div class=m style="margin-top:6px">ชุดตารางที่เก็บในเกจ (แตะเพื่อโหลด · ไม่ต้องหา .xdf อีก)</div>
+<div class=chips id=lb_l></div>
+<div class=row style="margin-top:4px"><button class=g onclick=libSave()>SAVE MAPS TO GAUGE</button><button class=o onclick=libDel()>DELETE SET</button></div><div class=m id=lb_m></div></div>
+
+<div class=card><b>SERVER &middot; เซิร์ฟเวอร์เก็บไฟล์รถ (ktec_files_server.py)</b>
+<div class=row style="margin-top:4px"><input id=sv_u placeholder="URL เซิร์ฟเวอร์ เช่น https://files.example.com" style="flex:1;min-width:190px" autocapitalize=off autocomplete=off spellcheck=false><input id=sv_t type=password placeholder="โทเค็น" style="width:120px" autocomplete=off></div>
+<div class=row style="margin-top:4px"><input id=sv_c placeholder="ชื่อรถ / รุ่น" style="flex:1;min-width:110px"><input id=sv_n placeholder="โน้ต (ตอนฝาก)" style="flex:1;min-width:110px"></div>
+<div class=row style="margin-top:4px"><button onclick=svList()>LOAD FROM SERVER</button><button class=g onclick=svSave()>SAVE TO SERVER</button></div>
+<div class=chips id=sv_l></div><div class=m id=sv_m>เก็บ/เปิดไฟล์รถบนเซิร์ฟเวอร์ของคุณ · ต้องมีเน็ตหรือเข้าถึงเซิร์ฟเวอร์ได้ตอนต่อ WiFi เกจ</div></div>
+
+<div id=wrap>
+<div class=card id=tw>
+<div class=row><b>MAPS</b><span class=m id=tc style="margin:0"></span><button class="g sm" style="margin-left:auto" onclick="$('tw').classList.toggle('cl')">&#9662; / &#9652;</button></div>
+<input id=mq placeholder="ค้นหาตาราง / filter" oninput=R() style="width:100%;margin-top:4px">
+<div id=tv></div>
+</div>
+
+<div class=card id=ed>
+<div class=tabs><button id=t0 onclick=tab(0)>MAP</button><button id=t1 class=g onclick=tab(1)>HEX</button><button id=t2 class=g onclick=tab(2)>CHANGES</button><button id=t3 class=g onclick=tab(3)>AUTO</button></div>
+
+<div id=p0>
+<div id=mt></div>
+<div class=row>
+<button class="g sm" id=bdm onclick=sdm()>VIEW: REAL</button><button class="g sm" id=brg onclick=srg() title="เลือก = ลากนิ้วครอบช่อง / เลื่อน = ลากนิ้วเลื่อนตาราง">FINGER: SELECT</button><button class="g sm" id=bgm onclick=sgm()>GRAPH: OFF</button>
+<button class="g sm" onclick=mtp() title="สลับแถว/คอลัมน์">TRANSPOSE</button><button class="g sm" onclick=mnew()>NEW</button><button class="on sm" id=blv onclick=slv()>LIVE: ON</button><button class="g sm" id=bax onclick=axTog()>AXIS</button><button class="g sm" onclick=medit()>EDIT</button><button class="r sm" onclick=mdel()>DEL</button></div>
+<div class=row id=lvi></div>
+<div id=axp style="display:none;margin:8px 0">
+<div class=m>ตั้งแกน <b>รอบเครื่อง (RPM)</b> และ <b>คันเร่ง (TPS)</b> ของตารางนี้: ใส่แอดเดรสแกนในไฟล์ (หรือกด FIND AXIS ให้หา) แล้วใส่ factor/offset ให้ค่าที่โชว์เป็นรอบจริง / % จริง &middot; ค่าจริง = raw &times; factor + offset &middot; ตัวชี้ LIVE ใช้แกนนี้</div>
+<div class=row style="margin-top:4px"><span class=m style="margin:0">แกนรอบ (RPM) อยู่ที่</span><select id=a_rx><option value=a>AUTO (แกนที่ค่าสูงสุดมากกว่า)</option><option value=x>X (หัวคอลัมน์)</option><option value=y>Y (หัวแถว)</option></select></div>
+<h4>X &middot; หัวคอลัมน์ (<span id=a_xn></span>)</h4><div class=fg id=axfx></div>
+<h4>Y &middot; หัวแถว (<span id=a_yn></span>)</h4><div class=fg id=axfy></div>
+<div class=row style="margin-top:6px"><button onclick=axSave()>SAVE AXIS</button><button class=o onclick=axAutoBtn()>AUTO AXIS</button><button class=g onclick=axFind()>FIND AXIS</button><button class=g onclick="axVals('x')">EDIT X VALUES</button><button class=g onclick="axVals('y')">EDIT Y VALUES</button><button class=g onclick=axTog()>CLOSE</button></div>
+<div class=chips id=axc></div><div class=m id=axm>แตะหัวแถว/หัวคอลัมน์สองครั้ง = แก้ค่าแกนช่องเดียว</div>
+<details open style="margin-top:8px"><summary class=m><b>ตารางแกนในไฟล์ (ใช้ร่วมทุกตาราง)</b></summary>
+<div class=m>ใส่แอดเดรสจริงของ <b>ตาราง RPM</b> และ <b>ตาราง TPS</b> ที่อยู่ในไฟล์ bin ครั้งเดียว &middot; ระบบอ่านแกนของทุกตารางที่ขนาดตรงกัน (จำนวนค่า = จำนวนคอลัมน์/แถว) ให้เอง &middot; จำไว้ตามขนาดไฟล์</div>
+<h4>RPM</h4><div class=fg id=gxr></div><h4>TPS</h4><div class=fg id=gxt></div>
+<label class=m><input type=checkbox id=gx_ow checked> ทับแกนเดิมของทุกตารางที่ขนาดตรงกัน (จำนวนคอลัมน์/แถว = จำนวนค่าของตาราง RPM/TPS)</label>
+<div class=row style="margin-top:6px"><button onclick=gxSave()>SAVE + APPLY ALL</button><button class=g onclick=gxFind()>FIND IN FILE</button><button class=r onclick=gxClr()>CLEAR</button></div>
+<div class=chips id=gxc></div><div class=m id=gxm></div></details></div>
+<div id=mfm style="display:none;margin:8px 0"><div class=fg id=fg></div>
+<div class=row style="margin-top:6px"><button onclick=msave()>SAVE MAP</button><button class=g onclick="$('mfm').style.display='none'">CLOSE</button></div></div>
+<div class=m>ลากนิ้ว/เมาส์ครอบช่อง = เลือกเป็นกรอบ (เลื่อนตารางให้ลากที่หัวแถว/หัวคอลัมน์ หรือกด FINGER: SCROLL) &middot; แตะซ้ำ/Enter=แก้ค่า &middot; Shift+คลิก=ต่อกรอบ &middot; แตะหัวแถว/หัวคอลัมน์ = เลือกทั้งแถว/คอลัมน์ &middot; มุมซ้ายบน=เลือกทั้งหมด &middot; คีย์: ลูกศร, + / &minus; , PgUp/PgDn (&times;10), Ctrl+C/V/Z/Y</div>
+<div class=row id=zbar style="margin:4px 0"><button class="g sm" id=bzf onclick=zfs()>FULL</button><button class="g sm" onclick="zz(-.15)">A&minus;</button><button class="g sm" onclick="zz(.15)">A+</button><button class="g sm" id=bft onclick=zft()>FIT: OFF</button><button class="g sm" onclick="zmp(-1)">&#9664; MAP</button><button class="g sm" onclick="zmp(1)">MAP &#9654;</button><button class="g sm" id=bhc onclick=zhc()>HIDE TOOLS</button></div>
+<div class=sc id=gr></div>
+<canvas id=cv></canvas>
+<div class=row style="margin-top:8px"><span class=m style="margin:0">Operation:</span><select id=op><option value=a>Offset (+/-)</option><option value=x>Multiply</option><option value="/">Divide</option><option value=p>Scale by %</option><option value=c>Copy From Compare</option><option value=s>Fill w/ Value</option><option value=sm>Smooth</option><option value=ih>Interpolate X</option><option value=iv>Interpolate Y</option><option value=ib>Interpolate XY</option></select>
+<span class=m style="margin:0">Value:</span><input id=ev value=1 style="width:80px" onkeydown="if(event.key=='Enter')ex()"><button onclick=ex()>Execute</button></div>
+<div class=row><button onclick="stp(-1)">&minus;</button><button onclick="stp(1)">+</button><button onclick="stp(-10)">&minus;10</button><button onclick="stp(10)">+10</button><span class=m style="margin:0">ปรับทีละ 1 หน่วยดิบ (step)</span></div>
+<div class=row><button class=g onclick=cp()>COPY</button><button class=g onclick=pa0()>PASTE</button><button class=g onclick=un()>UNDO</button><button class=g onclick=rdo()>REDO</button><button class=g onclick="SEL={};ps()">CLEAR SEL</button><button class=g onclick=sa()>SELECT ALL</button></div>
+<details style="margin-top:8px"><summary class=m>MAP LIST (export / import)</summary>
+<textarea id=jx rows=4 style="width:100%" placeholder="JSON"></textarea>
+<div class=row><button class=g onclick="$('jx').value=JSON.stringify(MP)">EXPORT</button><button class=g onclick=mimp()>IMPORT</button><button class=r onclick=mclr()>CLEAR ALL MAPS</button></div></details>
+</div>
+
+<div id=p1 style="display:none">
+<div class=row><input id=ha placeholder="addr hex" style="width:100px"><button class=g onclick=hgo()>GO</button><button class=g onclick="hp(-256)">&laquo; PREV</button><button class=g onclick="hp(256)">NEXT &raquo;</button>
+<input id=hf placeholder="find hex e.g. 0A 1B" style="width:150px"><button class=g onclick=hfd()>FIND</button></div>
+<div class=sc id=hv style="margin-top:6px;padding:4px"></div><div class=m>แตะไบต์ = แก้ค่า (hex)</div></div>
+
+<div id=p2 style="display:none"><div class=sc id=cx style="padding:4px"></div></div>
+<div id=p3 style="display:none">
+<div class=m>จูนออโต้จากข้อมูล AFR ที่เกจบันทึกไว้ตอนขี่ (หน้า AFR MAP) &rarr; ปรับตารางน้ำมันที่เลือกอยู่ในแท็บ MAP &nbsp;สูตร: ใหม่ = เดิม &times; (AFR ที่วัดได้ &divide; AFR เป้าหมาย)</div>
+<div class=m id=atm0></div>
+<div class=fg style="margin-top:6px">
+<label>Target AFR (โหลดต่ำ/กลาง)<input id=at_t1 value=14.0></label>
+<label>โหลดสูงเริ่มที่ TPS %<input id=at_th value=70></label>
+<label>Target AFR (โหลดสูง)<input id=at_t2 value=12.8></label>
+<label>ที่มาของเป้าหมาย<select id=at_tm></select></label>
+<label>จำกัดปรับสูงสุด/ครั้ง %<input id=at_mx value=8></label>
+<label>ไม่ปรับถ้าต่างน้อยกว่า %<input id=at_db value=1></label>
+<label>AFR เชื่อถือได้ ต่ำสุด<input id=at_lo value=9></label>
+<label>AFR เชื่อถือได้ สูงสุด<input id=at_hi value=18></label>
+<label>แกนรอบอยู่ที่<select id=at_rx><option value=a>AUTO</option><option value=x>X (คอลัมน์)</option><option value=y>Y (แถว)</option></select></label>
+<label>สเกลแกนรอบ (ว่าง=auto)<input id=at_rs></label>
+<label>สเกลแกน TPS (ว่าง=auto)<input id=at_ts></label>
+<label>ค่าในตาราง<select id=at_inv><option value=0>มาก = น้ำมันมาก (ปกติ)</option><option value=1>มาก = น้ำมันน้อย</option></select></label>
+</div>
+<label class=m><input type=checkbox id=at_sel> ปรับเฉพาะช่องที่เลือกในแท็บ MAP</label>
+<label class=m><input type=checkbox id=at_sm checked> ปรับให้เนียน (ผสมช่องข้างเคียง ตัดสไปก์)</label>
+<label class=m><input type=checkbox id=at_fl checked> เติมช่องว่างจากช่องข้างเคียง</label>
+<div class=row><button class=g onclick="atGo(0)">FETCH + PREVIEW</button><button onclick=atApply()>APPLY</button><button class=o onclick="atGo(1)">AUTO TUNE (ดึง + คำนวณ + ปรับทันที)</button><button class=r onclick=atClr()>CLEAR AFR LOG (เกจ)</button></div>
+<div class=m id=ats>กด FETCH + PREVIEW เพื่อดูว่าจะปรับตรงไหนก่อน หรือ AUTO TUNE เพื่อปรับเลย (UNDO ได้)</div>
+<div class=sc id=atv style="margin-top:6px"></div>
+<div class=m>ส้ม = เติมน้ำมัน (วัดได้ lean กว่าเป้า) &middot; ฟ้า = ลดน้ำมัน (วัดได้ rich กว่าเป้า) &middot; ช่องว่าง = ไม่มีข้อมูล/ไม่ต้องปรับ</div>
+</div>
+</div>
+</div>
+
+<div class=card><b>2. SAVE &middot; บันทึกไฟล์ที่จูนแล้ว</b>
+<div class=row><input id=sn placeholder="name_tuned.bin" style="flex:1;min-width:150px"></div>
+<label class=m><input type=checkbox id=fx checked> FIX CHECKSUM ก่อนบันทึก (Shindengen 256/384 KB)  &middot; ตอนอัดลงกล่องเกจจะแก้เช็กซัมให้อีกรอบอยู่แล้ว</label>
+<div class=row><button onclick=dl()>DOWNLOAD .bin</button><button class=o onclick=upl()>SAVE TO GAUGE</button><button class=g onclick="if(D&&!confirm('Discard all edits?'))return;rv()">REVERT ALL</button></div>
+<div class=bar><i id=ub></i></div><div class=m id=um>เก็บไฟล์ต้นฉบับไว้สำรองเสมอ  อัดไฟล์ที่จูนแล้วได้ที่หน้า <a href="/flash">FLASH</a> (ลอง SIM ก่อน)</div></div>
+
+<script>
+var TCAL=null,D=null,O=null,MP=[],CUR=-1,SEL={},UN=[],RD=[],HA=0,HS=-1,ED=-1,FN='',BS=0,XN='',XC=0,AN=-1,CU=-1,DM=0,SC=0,GM=0,AFRD=null,ATL=null,CB=null,OP={},TL=[],CE=[],DR=0,LT=0,LI=-1,AZ=-0.7,EL=0.75,LV={on:1,t:0,tm:0,fx:0,p:[],k:'',mk:null,tx:0,ty:0,dx:0,dy:0,pf:null,li:-1,vis:{},tr:1,raf:0},HT=0,HK='';
+var TY={u8:[1,0,0],s8:[1,1,0],u16l:[2,0,1],u16b:[2,0,0],s16l:[2,1,1],s16b:[2,1,0]};
+var FD=[['n','Name'],['cg','Category'],['a','Address (hex)'],['c','Cols'],['r','Rows'],['t','Type'],['f','Factor'],['o','Offset'],['d','Decimals'],['u','Unit'],['xa','X axis addr (hex)'],['ya','Y axis addr (hex)'],['at','Axis type'],['af','Axis factor'],['ao','Axis offset'],['rs','Row stride bytes (0=auto)'],['cs','Col stride bytes (0=auto)']];
+var HX={a:1,xa:1,ya:1};
+function $(i){return document.getElementById(i)}
+function H(n,w){return('00000000'+n.toString(16).toUpperCase()).slice(-w)}
+function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sz(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB'}
+function ms(t,c){$('st').textContent=t;$('st').className='m '+(c||'')}
+function chip(t,c){return'<span class="chip '+c+'">'+t+'</span>'}
+function rd(a,t){var y=TY[t],v=y[0]==1?D[a]:(y[2]?D[a]|D[a+1]<<8:D[a]<<8|D[a+1]);if(y[1]&&v>=(1<<(y[0]*8-1)))v-=1<<(y[0]*8);return v}
+function wr(a,t,v){var y=TY[t],m=1<<(y[0]*8),lo=y[1]?-m/2:0,hi=y[1]?m/2-1:m-1;v=Math.max(lo,Math.min(hi,Math.round(v)));if(v<0)v+=m;
+ if(y[0]==1)D[a]=v;else if(y[2]){D[a]=v&255;D[a+1]=v>>8&255}else{D[a]=v>>8&255;D[a+1]=v&255}}
+function snap(l){return l.map(function(x){return[x[0],D.slice(x[0],x[0]+x[1])]})}
+function push(l){UN.push(snap(l));RD=[];if(UN.length>100)UN.shift()}
+function un(){var u=UN.pop();if(!u){ms('Nothing to undo');return}RD.push(snap(u.map(function(x){return[x[0],x[1].length]})));u.slice().reverse().forEach(function(x){D.set(x[1],x[0])});R()}
+function rdo(){var u=RD.pop();if(!u){ms('Nothing to redo');return}UN.push(snap(u.map(function(x){return[x[0],x[1].length]})));u.forEach(function(x){D.set(x[1],x[0])});R()}
+function rv(){if(!D)return;D.set(O);UN=[];RD=[];SEL={};R();ms('Reverted to original')}
+
+/* ---- ค่าจริงของช่อง (รองรับ flag/bit) ---- */
+function ut(t){return t.replace(/^s/,'u')}
+function gv(m,a){if(m.k=='f')return(rd(a,ut(m.t))&m.mk)?1:0;return rd(a,m.t)*m.f+m.o}
+function sv(m,a,v){if(m.k=='f'){var r=rd(a,ut(m.t));r=v>=.5?(r|m.mk):(r&~m.mk);wr(a,ut(m.t),r>>>0)}else wr(a,m.t,(v-m.o)/m.f)}
+function ctx(m,a,v){if(m.k=='f'||DM==0)return v.toFixed(m.d);var r=rd(a,m.t);if(DM==1)return String(r);var s=TY[m.t][0],mm=Math.pow(2,s*8);return H(r<0?r+mm:r,s*2)}
+function pv(s){var m=MP[CUR];s=String(s).trim().replace(',','.');if(m.k=='f')return parseFloat(s);if(DM==2){var r=parseInt(s,16);return isNaN(r)?NaN:r*m.f+m.o}var x=parseFloat(s);if(DM==1&&!isNaN(x))return x*m.f+m.o;return x}
+
+/* ---- Shindengen checksum (พอร์ตจาก shAutoChecksum ในเฟิร์มแวร์) ---- */
+var SW=[0x11,0x12,0x13,0x14,0x15,0x15,0x17];
+function isSh(d){var n=d.length;return(n==262144||n==393216)&&d[n-4]==0x5A&&d[n-3]==0x5A&&d[n-2]==0x5A&&d[n-1]==0x5A}
+function fnd(d,p,from,lim){for(var i=from;i<lim&&i+p.length<=d.length;i++){if(d[i]!=p[0])continue;for(var k=1;k<p.length&&d[i+k]==p[k];k++);if(k==p.length)return i}return -1}
+function s32(d,f,e){var s=0;for(var p=f;p+4<=e;p+=4)s=(s+(d[p]|d[p+1]<<8|d[p+2]<<16|d[p+3]*16777216))>>>0;return s}
+function shCk(d){var n=d.length,from=0;for(;;){var i=fnd(d,SW,from,n-7);if(i<0)return null;var j=fnd(d,[0xD0,7],i+7,n-6);
+ if(j>=0){var a=j;if((a&3)==2)a-=6;if(a<4)return null;var s=(s32(d,0,a-4)+s32(d,a,n))>>>0,g=(0-s)>>>0,v=[g&255,g>>>8&255,g>>>16&255,g>>>24&255],at=a-4;
+  return{at:at,v:v,ok:d[at]==v[0]&&d[at+1]==v[1]&&d[at+2]==v[2]&&d[at+3]==v[3]}}
+ from=i+1}}
+
+/* ---- แก้ภาษาไทยเพี้ยน (TIS-620 / Windows-874 ที่ถูกอ่านเป็น Latin-1) ---- */
+function t874(u){var a=[],i,b,c,X={0x80:0x20AC,0x85:0x2026,0x91:0x2018,0x92:0x2019,0x93:0x201C,0x94:0x201D,0x95:0x2022,0x96:0x2013,0x97:0x2014};
+ for(i=0;i<u.length;i++){b=u[i];c=b<0x80?b:X[b]?X[b]:((b>=0xA1&&b<=0xDA)||(b>=0xDF&&b<=0xFB))?b+0x0D60:b;a.push(c)}return String.fromCharCode.apply(null,a)}
+function t874r(s){var o='',i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);if((c>=0xA1&&c<=0xDA)||(c>=0xDF&&c<=0xFB))o+=String.fromCharCode(c+0x0D60);else return null}
+ c=o.charCodeAt(0);if(c==0x0E31||(c>=0x0E34&&c<=0x0E3A)||(c>=0x0E47&&c<=0x0E4E))return null;return/[\u0E01-\u0E2E\u0E40-\u0E44]/.test(o)?o:null}
+function fth(s){return s&&typeof s=='string'?s.replace(/[\u00A1-\u00FF]{2,}/g,function(r){return t874r(r)||r}):s}
+function dtx(b){var u=new Uint8Array(b),s=null;
+ try{if(u[0]==0xFF&&u[1]==0xFE)s=new TextDecoder('utf-16le').decode(u);else if(u[0]==0xFE&&u[1]==0xFF)s=new TextDecoder('utf-16be').decode(u);else s=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){s=null}
+ if(s==null){var a=[];for(var i=0;i<u.length;i+=8192)a.push(t874(u.subarray(i,i+8192)));s=a.join('')}
+ s=s.replace(/^(\s*<\?xml[^>]*?)\sencoding\s*=\s*(["'])[^"']*\2/i,'$1');return fth(s)}
+
+/* ---- map storage ---- */
+try{MP=JSON.parse(localStorage.getItem('ktec_maps')||'[]')}catch(e){MP=[]}
+MP.forEach(function(m){m.n=fth(m.n);m.cg=fth(m.cg);m.u=fth(m.u);m.xu=fth(m.xu);m.yu=fth(m.yu);m.ds=fth(m.ds)});
+if(MP.length)CUR=0;
+function mst(){try{localStorage.setItem('ktec_maps',JSON.stringify(MP))}catch(e){}}
+function fcg(m){return m.cg||(m.k=='f'?'ธงบิต / Flags':(m.c==1&&m.r==1)?'ค่าคงที่ / Constants':(m.c==1||m.r==1)?'เส้นโค้ง 1D / Curves':'ตาราง 2D / Maps')}
+function isop(k,l){return OP[k]!==undefined?OP[k]:l.indexOf(CUR)>=0}
+function tree(){var q=($('mq').value||'').toLowerCase(),G={},K=[],n=0,h='';
+ MP.forEach(function(m,i){var k=fcg(m);if(q&&(k+' '+m.n).toLowerCase().indexOf(q)<0)return;if(!G[k]){G[k]=[];K.push(k)}G[k].push(i);n++});
+ TL=K;K.forEach(function(k,j){var o=q?true:isop(k,G[k]);h+='<div class=fo onclick=tg('+j+')><span>'+(o?'&#9662;':'&#9656;')+'</span>'+E(k)+'<i>'+G[k].length+'</i></div>';
+  if(o)G[k].forEach(function(i){var m=MP[i];h+='<div class="it'+(i==CUR?' on':'')+'" onclick=pk('+i+')><span>'+E(m.n)+'</span><small>'+(m.k=='f'?'bit':m.c+'&times;'+m.r)+'</small></div>'})});
+ if(q&&K.length){}
+ $('tv').innerHTML=h||'<div class=m style="padding:8px">- no maps: NEW or load .xdf -</div>';$('tc').textContent=n+'/'+MP.length}
+function tg(j){var k=TL[j],G=[];MP.forEach(function(m,i){if(fcg(m)==k)G.push(i)});OP[k]=!isop(k,G);tree()}
+function pk(i){CUR=i;axAuto(MP[i]);ATL=null;SEL={};AN=-1;CU=-1;LV.mk=null;LV.k='';R();if($('axp').style.display!='none')axOpen();if(window.innerWidth<=820){$('tw').classList.add('cl');$('ed').scrollIntoView()}}
+function mfill(m){FD.forEach(function(f){var k=f[0],v=m[k];if(HX[k])v=(v==null||v<0)?'':H(v,6);else if(v==null)v=(k=='at'?m.xt||m.yt||'u8':'');$('f_'+k).value=v})}
+function mnew(){ED=-1;mfill({n:'New map',cg:'',a:0,c:16,r:16,t:'u8',f:1,o:0,d:1,u:'',xa:-1,ya:-1,at:'u8',af:1,ao:0,rs:0,cs:0});$('mfm').style.display='block'}
+function medit(){if(CUR<0||!MP[CUR])return;ED=CUR;mfill(MP[CUR]);$('mfm').style.display='block'}
+function mdel(){if(CUR<0||!MP[CUR]||!confirm('Delete map '+MP[CUR].n+'?'))return;MP.splice(CUR,1);CUR=MP.length?0:-1;mst();SEL={};R()}
+function msave(){var o=ED>=0?MP[ED]:{},m=Object.assign({},o);FD.forEach(function(f){var k=f[0],v=$('f_'+k).value;
+ if(HX[k]){v=v.trim()===''?-1:parseInt(v,16);if(isNaN(v))v=-1}else if(k=='c'||k=='r'){v=Math.max(1,Math.min(128,parseInt(v)||1))}
+ else if(k=='f'||k=='af'){v=parseFloat(v)||1}else if(k=='o'||k=='d'||k=='ao'||k=='rs'||k=='cs'){v=parseFloat(v)||0}m[k]=v});
+ if(m.a<0)m.a=0;if(ED>=0&&(m.at!=(o.at||m.at)||m.af!=(o.af==null?m.af:o.af)||m.ao!=(o.ao||0))){['xt','yt','xf','yf','xo','yo'].forEach(function(k){delete m[k]})}
+ if(ED<0){MP.push(m);CUR=MP.length-1}else MP[ED]=m;mst();$('mfm').style.display='none';SEL={};R()}
+function mclr(){if(MP.length&&confirm('ลบตารางทั้งหมด? / Delete ALL maps?')){MP=[];CUR=-1;XN='';XC=0;mst();SEL={};R()}}
+function mtp(){var m=MP[CUR];if(!m)return;var s=TY[m.t][0],RS=m.rs||m.c*s,CS=m.cs||s,n=Object.assign({},m);
+ n.c=m.r;n.r=m.c;n.rs=CS;n.cs=RS;[['xa','ya'],['xs','ys'],['xt','yt'],['xf','yf'],['xo','yo'],['xl','yl'],['xu','yu']].forEach(function(k){n[k[0]]=m[k[1]];n[k[1]]=m[k[0]]});
+ if(n.xa==null)n.xa=-1;if(n.ya==null)n.ya=-1;MP[CUR]=n;mst();SEL={};R()}
+function mimp(){try{var a=JSON.parse($('jx').value);if(!Array.isArray(a))throw 0;a.forEach(function(m){if(m&&TY[m.t])MP.push(m)});if(CUR<0&&MP.length)CUR=0;mst();R()}catch(e){alert('Bad JSON')}}
+
+/* ---- file ---- */
+function setFile(buf,name){if(buf.byteLength<16||buf.byteLength>2097152){ms('File size not supported ('+buf.byteLength+' B)','bad');return}
+ D=new Uint8Array(buf);O=D.slice();LV.mk=null;UN=[];RD=[];SEL={};HA=0;HS=-1;gxLoad();FN=name.replace(/^.*[\\\/]/,'');
+ $('sn').value=FN.replace(/\.bin$/i,'').replace(/[^A-Za-z0-9._-]/g,'_').slice(0,28)+'_tuned.bin';ms('Loaded '+FN,'');R()}
+function lo(){var fs=$('lf').files;for(var i=0;i<fs.length;i++)(function(f){var r=new FileReader();
+ r.onload=function(){if(/\.(xdf|xml)$/i.test(f.name))xdf(dtx(r.result),f.name);else setFile(r.result,f.name)};r.readAsArrayBuffer(f)})(fs[i])}
+
+/* ---- XDF (TunerPro) import ---- */
+function nm(s){return s==null?NaN:/^\s*-?0x/i.test(s)?parseInt(s,16):parseFloat(s)}
+function kid(e,t){if(!e)return null;for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType==1&&c.nodeName==t)return c;return null}
+function kids(e,t){var r=[];if(e)for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType==1&&c.nodeName==t)r.push(c);return r}
+function tx(e){return e?e.textContent.trim():''}
+function lin(eq){if(!eq)return{f:1,o:0};var e=eq.replace(/\s+/g,'');if(!/^[X0-9+\-*\/().]+$/.test(e))return null;
+ try{var g=new Function('X','return '+e),o=g(0),f=g(1)-o,k=g(7)-o;if(!isFinite(f)||!isFinite(o)||Math.abs(k-7*f)>1e-6*Math.max(1,Math.abs(k)))return null;return{f:f,o:o}}catch(x){return null}}
+function tkey(b,sg,le){return b==8?(sg?'s8':'u8'):b==16?((sg?'s':'u')+'16'+(le?'l':'b')):null}
+function xdf(t,name){t=t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');var x=new DOMParser().parseFromString(t,'text/xml');
+ if(x.getElementsByTagName('parsererror').length||!x.getElementsByTagName('XDFFORMAT').length){ms('XDF อ่านไม่ได้ / not a valid XDF','bad');return}
+ var hd=x.getElementsByTagName('XDFHEADER')[0],df=hd&&kid(hd,'DEFAULTS'),bo=hd&&kid(hd,'BASEOFFSET'),base=0;
+ if(bo){base=nm(bo.getAttribute('offset'))||0;if(bo.getAttribute('subtract')=='1')base=-base}
+ var DS=df?(nm(df.getAttribute('datasizeinbits'))||8):8,DG=!!df&&df.getAttribute('signed')=='1',DL=!df||df.getAttribute('lsbfirst')!='0',cats={};
+ if(hd)kids(hd,'CATEGORY').forEach(function(c){cats[nm(c.getAttribute('index'))]=c.getAttribute('name')});
+ var sk={nl:0,sz:0,big:0,na:0},out=[];
+ function ed(e){var d=kid(e,'EMBEDDEDDATA');if(!d)return null;var o={a:nm(d.getAttribute('mmedaddress')),b:nm(d.getAttribute('mmedelementsizebits'))||DS,
+   ms:nm(d.getAttribute('mmedmajorstridebits')),mn:nm(d.getAttribute('mmedminorstridebits'))},fl=d.getAttribute('mmedtypeflags');
+  o.sg=fl!=null?!!(nm(fl)&1):DG;o.le=fl!=null?!!(nm(fl)&2):DL;o.t=tkey(o.b,o.sg,o.le);if(isNaN(o.a))return null;o.a+=base;return o}
+ function cat(e){var c=kids(e,'CATEGORYMEM').sort(function(p,q){return(nm(p.getAttribute('index'))||0)-(nm(q.getAttribute('index'))||0)}),p=[];
+  c.forEach(function(k){var i=nm(k.getAttribute('category'))-1,n=cats[i]!=null?cats[i]:cats[i+1];if(n)p.push(n)});return p.join(' / ')}
+ function axp(a){if(!a)return null;var ei=kid(a,'embedinfo'),o={n:nm(tx(kid(a,'indexcount')))||0,e:ed(a),lab:[],u:tx(kid(a,'units')),lk:(ei&&ei.getAttribute('type')=='3')?nm(ei.getAttribute('linkobjid')):null};var mt=kid(a,'MATH');o.m=lin(mt?mt.getAttribute('equation'):null);
+  kids(a,'LABEL').forEach(function(l){var i=nm(l.getAttribute('index')),v=l.getAttribute('value'),n=parseFloat(v);o.lab[i]=isNaN(n)?v:n});return o}
+ var LK={};
+ [['XDFTABLE',1],['XDFCONSTANT',0]].forEach(function(q){var A_=x.getElementsByTagName(q[0]);for(var j=0;j<A_.length;j++){var e=A_[j],id=nm(e.getAttribute('uniqueid')),z=q[1]?(function(){var r=null;kids(e,'XDFAXIS').forEach(function(a){if(a.getAttribute('id')=='z')r=a});return r})():e,d=z&&ed(z),mt=z&&kid(z,'MATH'),lm=d&&d.t?lin(mt?mt.getAttribute('equation'):null):null;
+  if(!isNaN(id)&&d&&d.t&&lm)LK[id]={a:d.a,t:d.t,f:lm.f,o:lm.o,s:d.mn>0?d.mn/8:(d.ms>0?d.ms/8:0),n:tx(kid(e,'title'))}}});
+ var T=x.getElementsByTagName('XDFTABLE');
+ for(var i=0;i<T.length;i++){var e=T[i],ax_={};kids(e,'XDFAXIS').forEach(function(a){ax_[a.getAttribute('id')]=a});
+  var z=ax_.z,ze=z&&ed(z);if(!ze){sk.na++;continue}if(!ze.t){sk.sz++;continue}var zm=lin((kid(z,'MATH')||{getAttribute:function(){return null}}).getAttribute('equation'));if(!zm){sk.nl++;continue}
+  var X=axp(ax_.x),Y=axp(ax_.y),c=(X&&X.n)||1,r=(Y&&Y.n)||1;if(c>128||r>128){sk.big++;continue}
+  var s=TY[ze.t][0],m={n:tx(kid(e,'title'))||('table '+i),cg:cat(e),ds:tx(kid(e,'description')),a:ze.a,c:c,r:r,t:ze.t,f:zm.f,o:zm.o,d:nm(tx(kid(z,'decimalpl'))),u:tx(kid(z,'units')),xa:-1,ya:-1,x:1};
+  if(isNaN(m.d))m.d=2;
+  if(X&&X.u)m.xu=X.u;if(Y&&Y.u)m.yu=Y.u;
+  if(ze.mn>0)m.cs=ze.mn/8;if(ze.ms>0)m.rs=ze.ms/8;
+  [['x',X],['y',Y]].forEach(function(q){var A=q[1];if(!A)return;var k=q[0];
+   if(A.e&&A.e.t){m[k+'a']=A.e.a;m[k+'t']=A.e.t;var st=A.e.mn>0?A.e.mn/8:(A.e.ms>0?A.e.ms/8:0);if(st)m[k+'s']=st;if(A.m){m[k+'f']=A.m.f;m[k+'o']=A.m.o}}
+   else if(A.lk!=null&&LK[A.lk]){var Lk=LK[A.lk];m[k+'a']=Lk.a;m[k+'t']=Lk.t;m[k+'f']=Lk.f;m[k+'o']=Lk.o;if(Lk.s)m[k+'s']=Lk.s;m[k+'u']=Lk.n}
+   else if(A.lab.length)m[k+'l']=A.lab});
+  out.push(m)}
+ var C=x.getElementsByTagName('XDFCONSTANT'),i2,e2,d,mt,cm,dp;
+ for(i2=0;i2<C.length;i2++){e2=C[i2];d=ed(e2);if(!d){sk.na++;continue}if(!d.t){sk.sz++;continue}mt=kid(e2,'MATH');cm=lin(mt?mt.getAttribute('equation'):null);if(!cm){sk.nl++;continue}
+  dp=nm(tx(kid(e2,'decimalpl')));out.push({n:tx(kid(e2,'title'))||('const '+i2),cg:cat(e2)||'CONST',ds:tx(kid(e2,'description')),a:d.a,c:1,r:1,t:d.t,f:cm.f,o:cm.o,d:isNaN(dp)?2:dp,u:tx(kid(e2,'units')),xa:-1,ya:-1,x:1})}
+ var FL=x.getElementsByTagName('XDFFLAG');
+ for(i2=0;i2<FL.length;i2++){e2=FL[i2];d=ed(e2);if(!d||!d.t){sk.na++;continue}var mk=nm(tx(kid(e2,'mask')));if(isNaN(mk)){sk.na++;continue}
+  out.push({n:tx(kid(e2,'title'))||('flag '+i2),cg:cat(e2)||'FLAGS',ds:tx(kid(e2,'description')),a:d.a,c:1,r:1,t:d.t,f:1,o:0,d:0,u:'bit',k:'f',mk:mk,xa:-1,ya:-1,x:1})}
+ out.forEach(function(m){m.n=fth(m.n);m.cg=fth(m.cg);m.u=fth(m.u);m.ds=fth(m.ds);m.xu=fth(m.xu);m.yu=fth(m.yu)});
+ MP=MP.filter(function(m){return!m.x}).concat(out);CUR=MP.length?MP.indexOf(out[0]):-1;if(CUR<0&&MP.length)CUR=0;XN=name.replace(/^.*[\\\/]/,'');XC=out.length;mst();SEL={};OP={};
+ var sm=[];if(sk.nl)sm.push(sk.nl+' non-linear');if(sk.sz)sm.push(sk.sz+' unsupported size (32-bit/float)');if(sk.big)sm.push(sk.big+' too large');if(sk.na)sm.push(sk.na+' no address');
+ ms('XDF: นำเข้า '+out.length+' ตาราง'+(sm.length?'  ข้าม: '+sm.join(', '):'')+(base?'  (base offset '+base+')':''),out.length?'ok':'warn');tab(0)}
+function ld(){var n=$('fs').value;if(!n){ms('No file selected','warn');return}ms('Loading '+n+' ...');
+ fetch('/tune/get?f='+encodeURIComponent(n)).then(function(r){if(!r.ok)return r.text().then(function(t){throw t});return r.arrayBuffer()}).then(function(b){setFile(b,n)}).catch(function(e){ms('LOAD FAILED: '+(e&&e.message||e),'bad')})}
+function fl(){fetch('/fl/s').then(function(r){return r.json()}).then(function(j){BS=j.busy;var h='';(j.files||[]).forEach(function(f){h+='<option value="'+E(f.n)+'">'+E(f.n)+'  ('+sz(f.s)+')</option>'});$('fs').innerHTML=h||'<option value="">- no .bin on gauge -</option>'}).catch(function(){})}
+/* ---- SERVER: เก็บไฟล์รถบนเซิร์ฟเวอร์ภายนอก (ktec_files_server.py)  จำ URL/โทเค็น/ชื่อรถไว้ในเบราว์เซอร์ ---- */
+var SV={};try{SV=JSON.parse(localStorage.getItem('ktec_sv')||'{}')}catch(e){}
+$('sv_u').value=SV.u||'';$('sv_t').value=SV.t||'';$('sv_c').value=SV.c||'';
+function svM(t,c){$('sv_m').textContent=t;$('sv_m').className='m '+(c||'')}
+function svSet(){SV={u:$('sv_u').value.trim().replace(/\/+$/,''),t:$('sv_t').value.trim(),c:$('sv_c').value.trim()};try{localStorage.setItem('ktec_sv',JSON.stringify(SV))}catch(e){}return SV.u&&SV.t}
+function svF(p,o){o=o||{};o.headers={'Authorization':'Bearer '+SV.t};return fetch(SV.u+p,o).then(function(r){if(r.ok)return r;return r.json().catch(function(){return{}}).then(function(j){throw new Error(r.status==401?'โทเค็นไม่ถูกต้อง':(j.error||'HTTP '+r.status))})})}
+function svErr(e){var m=e&&e.message||String(e);svM('ไม่สำเร็จ: '+m+(/fetch|network/i.test(m)?' (เข้าถึงเซิร์ฟเวอร์ไม่ได้ ตรวจ URL / อินเทอร์เน็ตของมือถือ)':''),'bad')}
+function svList(){if(!svSet()){svM('ใส่ URL และโทเค็นของเซิร์ฟเวอร์ก่อน','bad');return}svM('กำลังโหลดรายการ...');
+ svF('/api/files'+(SV.c?'?car='+encodeURIComponent(SV.c):'')).then(function(r){return r.json()}).then(function(j){var o=$('sv_l');o.textContent='';
+  j.files.slice(0,30).forEach(function(e){var s=document.createElement('span');s.className='chip';s.style.cursor='pointer';s.textContent=e.car+' · '+e.name+' · '+Math.round(e.size/1024)+' KB'+(e.note?' · '+e.note:'');s.onclick=function(){svOpen(e)};o.appendChild(s)});
+  svM(j.files.length?'แตะไฟล์เพื่อเปิดในหน้าจูน ('+j.files.length+' ไฟล์'+(SV.c?' ของรถ "'+SV.c+'"':'')+')':'ยังไม่มีไฟล์บนเซิร์ฟเวอร์'+(SV.c?' ของรถ "'+SV.c+'"':''),j.files.length?'':'bad')}).catch(svErr)}
+function svOpen(e){svM('กำลังโหลด '+e.name+'...');svF('/api/files/'+e.id).then(function(r){return r.arrayBuffer()}).then(function(b){setFile(b,e.name);svM('เปิดแล้ว: '+e.name,'ok')}).catch(svErr)}
+function svSave(){if(!D){svM('ยังไม่มีไฟล์ในหน้าจูน เปิดไฟล์ .bin ก่อน','bad');return}if(!svSet()){svM('ใส่ URL และโทเค็นของเซิร์ฟเวอร์ก่อน','bad');return}
+ var nm=(FN||'tune.bin').replace(/\.bin$/i,'')+(ch().length?'_tuned':'')+'.bin';svM('กำลังอัปโหลด '+nm+'...');
+ svF('/api/files?car='+encodeURIComponent(SV.c||'-')+'&name='+encodeURIComponent(nm)+'&note='+encodeURIComponent($('sv_n').value.trim()),{method:'POST',body:D}).then(function(r){return r.json()}).then(function(j){svM(j.duplicate?'มีไฟล์เดียวกันบนเซิร์ฟเวอร์แล้ว (ไม่เก็บซ้ำ)':'ฝากแล้ว: '+j.name,'ok')}).catch(svErr)}
+/* ---- ECU: ตรวจกล่อง + ไลบรารีชุดตารางในเกจ ---- */
+var EC=null,LB=[],LBK='',ECP=0;
+function ecM(t,c){$('ec_m').textContent=t;$('ec_m').className='m '+(c||'')}
+function lbM(t,c){$('lb_m').textContent=t;$('lb_m').className='m '+(c||'')}
+function ecKey(){return EC&&EC.idst==1&&EC.id?EC.id.slice(0,10).toUpperCase():''}
+function ecShow(){var o=$('ec_c'),h='';if(!EC){o.innerHTML='';return}
+ if(EC.idst==1){h+=chip(E(EC.id),'ok');if(EC.fam)h+=chip(EC.fam=='SH'?'SHINDENGEN':'KEIHIN','');
+  (EC.m||[]).forEach(function(x){h+=chip(E(x.p+' · '+x.m),'ok')});if(!(EC.m||[]).length)h+=chip('ไม่อยู่ในตารางรุ่น / NOT IN LIST','warn')}
+ else if(EC.inf==1)h+=chip('กำลังอ่าน... / READING','warn');
+ else if(!EC.link)h+=chip('ยังไม่ได้ต่อกล่อง / NO ECU LINK','bad');
+ else if(EC.idst==2)h+=chip('อ่าน ID ไม่ได้ / READ FAILED','bad');
+ o.innerHTML=h;ecPick()}
+function ecGet(cb){fetch('/ecu').then(function(r){return r.json()}).then(function(j){EC=j;ecShow();if(cb)cb(j)}).catch(function(){ecM('ติดต่อเกจไม่ได้ / Gauge not reachable','bad')})}
+function ecRead(cb){ecM('กำลังอ่านรหัสกล่อง...');fetch('/ecu/read').then(function(r){return r.json()}).then(function(j){
+  if(!j.ok){ecM(j.err||'อ่านไม่ได้','bad');ecGet();return}
+  var n=0;clearInterval(ECP);ECP=setInterval(function(){n++;ecGet(function(e){
+   if(e.inf!=1&&e.idst!=0||n>25){clearInterval(ECP);if(e.idst==1){ecM('ตรวจเจอกล่อง: '+e.id,'ok');lbHi();if(cb)cb(e)}else ecM('อ่าน ID ไม่สำเร็จ ตรวจสาย/สวิตช์รถ','bad')}})},700)
+ }).catch(function(){ecM('ติดต่อเกจไม่ได้','bad')})}
+function ecuRead(){ecRead()}
+function ecTok(){var t=[];if(EC&&EC.m)EC.m.forEach(function(x){var p=String(x.p).split('-');if(p[1])t.push(p[1].toUpperCase());t.push(String(x.p).toUpperCase())});return t}
+function ecPick(){var t=ecTok();if(!t.length)return null;var s=$('fs'),hit=null;
+ for(var i=0;i<s.options.length;i++){var o=s.options[i],v=o.value.toUpperCase();o.text=o.text.replace(/^\u2605 /,'');
+  if(v&&t.some(function(k){return v.indexOf(k)>=0})){o.text='\u2605 '+o.text;if(!hit)hit=o}}
+ if(hit&&!D)s.value=hit.value;return hit?hit.value:null}
+function libList(){fetch('/lib/list').then(function(r){return r.json()}).then(function(j){LB=j.files||[];lbHi()}).catch(function(){})}
+function lbHi(){var o=$('lb_l'),k=ecKey(),h='';LB.forEach(function(f){var me=f.k.toUpperCase()==k;
+  h+='<span class="chip '+(me?'ok':'')+'" style="cursor:pointer" onclick="libLoad(\''+E(f.k)+'\')">'+E(f.k)+(me?' \u2605':'')+' · '+Math.round(f.s/1024*10)/10+' KB</span>'});
+ o.innerHTML=h||'<span class=m>ยังไม่มีชุดตารางในเกจ: เปิด .xdf แล้วกด SAVE MAPS TO GAUGE</span>'}
+function libLoad(k,quiet){fetch('/lib/get?k='+encodeURIComponent(k)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(a){
+  if(!Array.isArray(a))throw new Error('BAD DATA');var n=a.filter(function(m){return m&&TY[m.t]});
+  if(!quiet&&MP.length&&!confirm('แทนที่ตารางปัจจุบัน '+MP.length+' ตาราง ด้วยชุด "'+k+'" ('+n.length+' ตาราง)?'))return;
+  MP=n;MP.forEach(function(m){m.n=fth(m.n);m.cg=fth(m.cg);m.u=fth(m.u);m.xu=fth(m.xu);m.yu=fth(m.yu);m.ds=fth(m.ds)});
+  CUR=MP.length?0:-1;LBK=k;mst();SEL={};if(D)gxLoad();R();lbHi();lbM('โหลดชุด "'+k+'" แล้ว ('+MP.length+' ตาราง)','ok')}).catch(function(e){lbM('โหลดไม่สำเร็จ: '+(e&&e.message||e),'bad')})}
+function libSave(){if(!MP.length){lbM('ยังไม่มีตาราง: เปิด .xdf ก่อน','bad');return}
+ var k=ecKey()||LBK||'';k=(prompt('ชื่อชุดตาราง (A-Z 0-9 _ - ไม่เกิน 24 ตัว)\nแนะนำใช้ ID กล่อง เพื่อให้โหลดอัตโนมัติ',k)||'').trim();if(!k)return;
+ if(!/^[A-Za-z0-9_-]{1,24}$/.test(k)){lbM('ชื่อไม่ถูกต้อง','bad');return}
+ var b=JSON.stringify(MP);if(b.length>32000){lbM('ชุดตารางใหญ่เกิน 32 KB ('+Math.round(b.length/1024)+' KB) ลดจำนวนตารางก่อน','bad');return}
+ lbM('กำลังบันทึกลงเกจ...');fetch('/lib/put?k='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'text/plain'},body:b}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||('HTTP '+r.status));LBK=k;lbM('บันทึกชุด "'+k+'" ลงเกจแล้ว ('+MP.length+' ตาราง)','ok');libList()})}).catch(function(e){lbM('บันทึกไม่สำเร็จ: '+(e&&e.message||e),'bad')})}
+function libDel(){var k=LBK;if(!k){lbM('แตะชุดที่ต้องการก่อน แล้วกด DELETE SET','bad');return}
+ if(!confirm('ลบชุด "'+k+'" ออกจากเกจ?'))return;fetch('/lib/del?k='+encodeURIComponent(k)).then(function(){LBK='';libList();lbM('ลบแล้ว','ok')}).catch(function(){lbM('ลบไม่สำเร็จ','bad')})}
+function ecuAuto(){ecRead(function(e){var f=ecPick(),k=ecKey(),m=LB.filter(function(x){return x.k.toUpperCase()==k});
+  if(m.length)libLoad(m[0].k,!MP.length);
+  else lbM('ยังไม่มีชุดตารางของกล่อง '+k+' ในเกจ: เปิด .xdf ของรุ่นนี้ แล้วกด SAVE MAPS TO GAUGE ครั้งเดียว ครั้งหน้าโหลดเอง','warn');
+  if(f){$('fs').value=f;ld()}else ecM('ตรวจเจอกล่อง '+e.id+' แต่ไม่มีไฟล์ .bin ในเกจที่ชื่อตรงรุ่น: เลือกไฟล์เอง','warn')})}
+function ecuRead(){ecRead()}
+function rs(){fetch('/fl/scan').then(function(){fl()}).catch(function(){})}
+
+/* ---- render ---- */
+function tab(n){for(var i=0;i<4;i++){$('p'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'':'g'}R()}
+function ch(){var r=[],i=0,n=D.length;while(i<n){if(D[i]!=O[i]){var s=i;while(i<n&&D[i]!=O[i])i++;r.push([s,i-s])}else i++}return r}
+function info(){var h='';if(!D){$('chips').innerHTML=XN?chip('XDF: '+E(XN)+' ('+XC+' maps)','ok'):'';return}
+ h+=chip(E(FN)+' &middot; '+sz(D.length),'');
+ if(isSh(D)){h+=chip('SHINDENGEN','ok');var k=shCk(D);h+=k?(k.ok?chip('CHECKSUM OK','ok'):chip('CHECKSUM จะถูกแก้ตอนบันทึก','warn')):chip('CHECKSUM POINT NOT FOUND','bad')}
+ else h+=chip('NOT SHINDENGEN &middot; เช็กซัมแก้ตอนอัด','warn');
+ if(XN)h+=chip('XDF: '+E(XN)+' ('+XC+' maps)','ok');var c=ch(),t=0;c.forEach(function(x){t+=x[1]});h+=chip(t?t+' bytes changed / '+c.length+' ranges':'NO CHANGES',t?'warn':'');$('chips').innerHTML=h}
+function cad(m,i){var s=TY[m.t][0],r=Math.floor(i/m.c),c=i%m.c;return m.a+r*(m.rs||m.c*s)+c*(m.cs||s)}
+function mok(m){var s=TY[m.t][0],n=m.c*m.r;return m.a>=0&&cad(m,0)>=0&&Math.max(cad(m,0),cad(m,n-1),cad(m,m.c-1),cad(m,n-m.c))+s<=D.length}
+function ax(m,w,i){var A=m[w+'a'],L=m[w+'l'];if((A==null||A<0)&&L&&L[i]!=null)return L[i];if(A==null||A<0)return i;var t=m[w+'t']||m.at||'u8',f=m[w+'f']!=null?m[w+'f']:(m.af||1),o=m[w+'o']!=null?m[w+'o']:(m.ao||0),s=TY[t][0],a=A+i*(m[w+'s']||s);if(a+s>D.length)return i;return+(rd(a,t)*f+o).toFixed(2)}
+function hd(){var m=MP[CUR],e=$('mt');if(!m){e.innerHTML='<div class=m>เลือกตารางจากรายการ MAPS / pick a map from the list</div>';return}
+ var s=TY[m.t][0],eq=m.k=='f'?'bit mask 0x'+H(m.mk,4):'value = raw &times; '+m.f.toPrecision(7)+(m.o?(m.o>0?' + ':' &minus; ')+Math.abs(+m.o.toPrecision(7)):'');
+ e.innerHTML='<b>'+E(m.n)+'</b> <span class=m>'+E(fcg(m))+'</span><div class=m>0x'+H(m.a,6)+' &middot; '+m.t+' &middot; '+m.c+'&times;'+m.r+' &middot; '+eq+(m.u?' &middot; '+E(m.u):'')+' &middot; step '+(+(m.f).toPrecision(4))+(m.xu||m.yu?' &middot; X: '+E(m.xu||'-')+' / Y: '+E(m.yu||'-'):'')+'</div>'+(m.ds?'<div class=m>'+E(m.ds)+'</div>':'')}
+function grid(){var m=MP[CUR],g=$('gr');CE=[];hd();if(!D||!m){g.innerHTML='';gp();return}var s=TY[m.t][0];
+ if(!mok(m)){g.innerHTML='<div class="m bad">Map address 0x'+H(m.a,6)+' is outside this file (check base offset / size)</div>';gp();return}
+ var sl=g.scrollLeft,st=g.scrollTop,V=[],mn=1e9,mx=-1e9,i,r,c;for(i=0;i<m.c*m.r;i++){var v=gv(m,cad(m,i));V.push(v);if(v<mn)mn=v;if(v>mx)mx=v}
+ var h='<table class=g><tr><th class=cn data-a=1>#</th>';for(c=0;c<m.c;c++)h+='<th class=cx data-c='+c+'>'+ax(m,'x',c)+'</th>';h+='</tr>';
+ for(r=0;r<m.r;r++){h+='<tr><th class=rx data-r='+r+'>'+ax(m,'y',r)+'</th>';
+  for(c=0;c<m.c;c++){i=r*m.c+c;var a=cad(m,i),d=0;for(var k=0;k<s;k++)if(D[a+k]!=O[a+k])d=1;
+   var tt=(V[i]-mn)/((mx-mn)||1);h+='<td class="c'+(d?' ch':'')+'" data-i='+i+' style="background:hsl('+Math.round(220-220*tt)+',55%,24%)">'+ctx(m,a,V[i])+'</td>'}h+='</tr>'}
+ g.innerHTML=h+'</table><i id=lvd></i>';LV.k='';g.scrollLeft=sl;g.scrollTop=st;CE=[].slice.call(g.querySelectorAll('td.c'));zfit();ps();gp()}
+function ps(){CE.forEach(function(td){var i=td.getAttribute('data-i');td.classList.toggle('sl',!!SEL[i]);td.classList.toggle('cu',+i==CU)});lvp();gp()}
+function bb(){var m=MP[CUR],k=Object.keys(SEL);if(!m||!k.length)return null;var o={r0:1e9,r1:-1,c0:1e9,c1:-1};k.forEach(function(i){i=+i;var r=Math.floor(i/m.c),c=i%m.c;if(r<o.r0)o.r0=r;if(r>o.r1)o.r1=r;if(c<o.c0)o.c0=c;if(c>o.c1)o.c1=c});return o}
+function rect(a,b){var m=MP[CUR],ra=Math.floor(a/m.c),ca=a%m.c,rb=Math.floor(b/m.c),cb=b%m.c;SEL={};for(var r=Math.min(ra,rb);r<=Math.max(ra,rb);r++)for(var c=Math.min(ca,cb);c<=Math.max(ca,cb);c++)SEL[r*m.c+c]=1}
+function sa(){var m=MP[CUR];if(!m)return;var n=m.c*m.r,all=Object.keys(SEL).length==n;SEL={};if(!all)for(var i=0;i<n;i++)SEL[i]=1;ps()}
+function sr(r){var m=MP[CUR],f=1,c;for(c=0;c<m.c;c++)if(!SEL[r*m.c+c])f=0;SEL={};if(!f)for(c=0;c<m.c;c++)SEL[r*m.c+c]=1;AN=r*m.c;CU=AN;ps()}
+function sc(c){var m=MP[CUR],f=1,r;for(r=0;r<m.r;r++)if(!SEL[r*m.c+c])f=0;SEL={};if(!f)for(r=0;r<m.r;r++)SEL[r*m.c+c]=1;AN=c;CU=c;ps()}
+function cellOf(el){var t=el&&el.closest?el.closest('td.c'):null;return t?+t.getAttribute('data-i'):-1}
+$('gr').addEventListener('pointerdown',function(e){var th=e.target.closest?e.target.closest('th'):null;
+ if(th){var hk=th.getAttribute('data-a')?'a':th.getAttribute('data-r')!=null?'y'+th.getAttribute('data-r'):'x'+th.getAttribute('data-c'),hn=Date.now();
+  if(hk!='a'&&hk==HK&&hn-HT<420){HT=0;axOne(hk.charAt(0),+hk.slice(1));return}HT=hn;HK=hk;
+  if(th.getAttribute('data-a'))sa();else if(th.getAttribute('data-r')!=null)sr(+th.getAttribute('data-r'));else sc(+th.getAttribute('data-c'));return}
+ var i=cellOf(e.target);if(i<0)return;var now=Date.now();
+ if(i==LI&&now-LT<420&&Object.keys(SEL).length<=1){LT=0;edc(i);return}LT=now;LI=i;
+ if(e.shiftKey&&AN>=0){rect(AN,i)}else if(e.ctrlKey||e.metaKey){if(SEL[i])delete SEL[i];else SEL[i]=1;AN=i}else{SEL={};SEL[i]=1;AN=i}
+ CU=i;DR=(SC&&e.pointerType!='mouse')?0:1;ps()});
+document.addEventListener('pointermove',function(e){if(!DR)return;var g=$('gr'),q=g.getBoundingClientRect();if(e.clientX>q.right-30)g.scrollLeft+=16;else if(e.clientX<q.left+70)g.scrollLeft-=16;if(e.clientY>q.bottom-30)g.scrollTop+=16;else if(e.clientY<q.top+40)g.scrollTop-=16;var i=cellOf(document.elementFromPoint(e.clientX,e.clientY));if(i>=0&&i!=CU){CU=i;rect(AN,i);ps()}});
+document.addEventListener('pointerup',function(){DR=0});document.addEventListener('pointercancel',function(){DR=0});
+function edc(i){var m=MP[CUR];if(!D||!m)return;var a=cad(m,i),s=TY[m.t][0],v=prompt(m.n+'  ['+(Math.floor(i/m.c))+','+(i%m.c)+']  ('+['real','raw','hex'][DM]+')',ctx(m,a,gv(m,a)));if(v===null)return;var x=pv(v);if(isNaN(x))return;push([[a,s]]);sv(m,a,x);R()}
+function ap(md){var m=MP[CUR];if(!D||!m)return;var k=Object.keys(SEL);if(!k.length){ms('เลือกช่องก่อน / select cells first','warn');return}
+ var v=md=='s'?pv($('ev').value):parseFloat($('ev').value);if(isNaN(v)){ms('ใส่ค่าก่อน / enter a value','warn');return}var s=TY[m.t][0];
+ if(!mok(m)){ms('Map outside file','bad');return}push(k.map(function(i){return[cad(m,+i),s]}));
+ k.forEach(function(i){var a=cad(m,+i),cu=gv(m,a),dv=DM?v*m.f:v,nv=md=='s'?v:md=='x'?cu*v:md=='/'?(v?cu/v:cu):md=='p'?cu*(1+v/100):md=='m'?cu*(1-v/100):md=='a'?cu+dv:cu-dv;sv(m,a,nv)});R()}
+function stp(k){var m=MP[CUR];if(!D||!m)return;var ks=Object.keys(SEL);if(!ks.length){ms('เลือกช่องก่อน / select cells first','warn');return}var s=TY[m.t][0];
+ push(ks.map(function(i){return[cad(m,+i),s]}));ks.forEach(function(i){var a=cad(m,+i);if(m.k=='f')sv(m,a,gv(m,a)?0:1);else sv(m,a,gv(m,a)+k*m.f)});R()}
+function ip(md){var m=MP[CUR],b=bb();if(!D||!m||!b){ms('เลือกกรอบก่อน / select a range first','warn');return}var s=TY[m.t][0],r,c,L=[],W=[];
+ function V(r,c){return gv(m,cad(m,r*m.c+c))}
+ for(r=b.r0;r<=b.r1;r++)for(c=b.c0;c<=b.c1;c++){var v,u=b.c1>b.c0?(c-b.c0)/(b.c1-b.c0):0,w=b.r1>b.r0?(r-b.r0)/(b.r1-b.r0):0;
+  if(md=='h')v=V(r,b.c0)+(V(r,b.c1)-V(r,b.c0))*u;else if(md=='v')v=V(b.r0,c)+(V(b.r1,c)-V(b.r0,c))*w;
+  else v=V(b.r0,b.c0)*(1-u)*(1-w)+V(b.r0,b.c1)*u*(1-w)+V(b.r1,b.c0)*(1-u)*w+V(b.r1,b.c1)*u*w;
+  L.push([cad(m,r*m.c+c),s]);W.push([cad(m,r*m.c+c),v])}
+ push(L);W.forEach(function(x){sv(m,x[0],x[1])});R()}
+function sm3(){var m=MP[CUR],k=Object.keys(SEL);if(!D||!m||!k.length){ms('เลือกช่องก่อน / select cells first','warn');return}var s=TY[m.t][0],L=[],W=[];
+ k.forEach(function(i){i=+i;var r=Math.floor(i/m.c),c=i%m.c,t=0,n=0;for(var rr=r-1;rr<=r+1;rr++)for(var cc=c-1;cc<=c+1;cc++)if(rr>=0&&rr<m.r&&cc>=0&&cc<m.c){t+=gv(m,cad(m,rr*m.c+cc));n++}
+  L.push([cad(m,i),s]);W.push([cad(m,i),t/n])});push(L);W.forEach(function(x){sv(m,x[0],x[1])});R()}
+function cpText(t){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
+function cp(){var m=MP[CUR],b=bb();if(!D||!m||!b){ms('เลือกช่องก่อน / select cells first','warn');return}var L=[],A=[];
+ for(var r=b.r0;r<=b.r1;r++){var q=[],w=[];for(var c=b.c0;c<=b.c1;c++){var v=gv(m,cad(m,r*m.c+c));w.push(v);q.push(v.toFixed(m.d))}A.push(w);L.push(q.join('\t'))}
+ CB=A;cpText(L.join('\n'));ms('Copied '+A.length+'x'+A[0].length)}
+function pa(A){var m=MP[CUR];if(!D||!m||!A||!A.length)return;var b=bb(),r0=b?b.r0:0,c0=b?b.c0:0,s=TY[m.t][0],L=[],W=[],ks=Object.keys(SEL);
+ if(A.length==1&&A[0].length==1&&ks.length>1){ks.forEach(function(i){L.push([cad(m,+i),s]);W.push([cad(m,+i),A[0][0]])})}
+ else for(var r=0;r<A.length;r++)for(var c=0;c<A[r].length;c++){if(r0+r>=m.r||c0+c>=m.c)continue;var a=cad(m,(r0+r)*m.c+c0+c);L.push([a,s]);W.push([a,A[r][c]])}
+ if(!L.length)return;push(L);W.forEach(function(x){sv(m,x[0],x[1])});R()}
+function ptx(t){var A=[];String(t).split(/\r?\n/).forEach(function(l){var q=l.trim().split(/[\t,; ]+/).map(parseFloat).filter(function(v){return!isNaN(v)});if(q.length)A.push(q)});return A}
+function pa0(){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){var A=ptx(t);pa(A.length?A:CB)}).catch(function(){pa(CB)})}else pa(CB)}
+document.addEventListener('paste',function(e){var t=e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||$('p0').style.display=='none'||!D||CUR<0)return;var A=ptx(e.clipboardData?e.clipboardData.getData('text'):'');if(A.length){pa(A);e.preventDefault()}});
+function mv(k,sh){var m=MP[CUR];if(!m)return;var i=CU<0?0:CU,r=Math.floor(i/m.c),c=i%m.c;if(k=='ArrowUp')r--;else if(k=='ArrowDown')r++;else if(k=='ArrowLeft')c--;else c++;
+ r=Math.max(0,Math.min(m.r-1,r));c=Math.max(0,Math.min(m.c-1,c));CU=r*m.c+c;if(sh&&AN>=0)rect(AN,CU);else{SEL={};SEL[CU]=1;AN=CU}ps();if(CE[CU]&&CE[CU].scrollIntoView)CE[CU].scrollIntoView({block:'nearest',inline:'nearest'})}
+document.addEventListener('keydown',function(e){var t=e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT')return;if($('p0').style.display=='none'||!D||CUR<0)return;var k=e.key,c=e.ctrlKey||e.metaKey;
+ if(c){if(k=='a')sa();else if(k=='c')cp();else if(k=='z'){if(e.shiftKey)rdo();else un()}else if(k=='y')rdo();else return;e.preventDefault();return}
+ if(k=='+'||k=='=')stp(1);else if(k=='-'||k=='_')stp(-1);else if(k=='PageUp')stp(10);else if(k=='PageDown')stp(-10);else if(k=='Enter'){if(CU>=0)edc(CU)}else if(k.indexOf('Arrow')==0)mv(k,e.shiftKey);else return;e.preventDefault()});
+function sdm(){DM=(DM+1)%3;$('bdm').textContent='VIEW: '+['REAL','RAW','HEX'][DM];R()}
+function srg(){SC=SC?0:1;$('brg').textContent='FINGER: '+(SC?'SCROLL':'SELECT');$('brg').className=(SC?'on':'g')+' sm';$('gr').classList.toggle('sc2',!!SC)}
+function sgm(){GM=GM?0:1;$('bgm').textContent='GRAPH: '+(GM?'ON':'OFF');$('bgm').className=(GM?'on':'g')+' sm';gp()}
+
+/* ---- กราฟ 1D / 3D (ลากหมุนได้) ---- */
+function gp(){var cv=$('cv'),m=MP[CUR];if(!GM||!D||!m||!mok(m)||$('p0').style.display=='none'){cv.style.display='none';return}cv.style.display='block';
+ var dp=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dp;cv.height=h*dp;var x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);
+ var V=[],mn=1e9,mx=-1e9,i,v;for(i=0;i<m.c*m.r;i++){v=gv(m,cad(m,i));V.push(v);if(v<mn)mn=v;if(v>mx)mx=v}var rg=(mx-mn)||1;x.font='11px sans-serif';x.fillStyle='#8b949e';x.fillText(mn.toFixed(m.d)+' ... '+mx.toFixed(m.d),6,12);
+ if(m.c==1||m.r==1){var n=V.length,px=function(i){return 30+(w-45)*(n>1?i/(n-1):.5)},py=function(v){return h-22-(h-44)*(v-mn)/rg};x.strokeStyle='#22d3ee';x.lineWidth=2;x.beginPath();
+  V.forEach(function(v,i){if(i)x.lineTo(px(i),py(v));else x.moveTo(px(i),py(v))});x.stroke();
+  V.forEach(function(v,i){x.fillStyle=SEL[i]?'#ffd166':'#22d3ee';x.beginPath();x.arc(px(i),py(v),SEL[i]?5:3,0,7);x.fill()});
+  x.fillStyle='#8b949e';[0,Math.floor((n-1)/2),n-1].forEach(function(i){x.fillText(String(ax(m,m.c==1?'y':'x',i)),px(i)-8,h-6)});return}
+ var ca=Math.cos(AZ),sa_=Math.sin(AZ),ce=Math.cos(EL),se=Math.sin(EL),S=Math.min(w,h*1.5)*.62,Q=[],r,c;
+ function P(c,r,v){var X=c/(m.c-1||1)-.5,Y=r/(m.r-1||1)-.5,Z=((v-mn)/rg-.5)*.7,X1=X*ca-Y*sa_,Y1=X*sa_+Y*ca;return[w/2+S*X1,h*.55-S*(Z*ce+Y1*se),Y1]}
+ for(r=0;r<m.r-1;r++)for(c=0;c<m.c-1;c++){var a=P(c,r,V[r*m.c+c]),b=P(c+1,r,V[r*m.c+c+1]),d=P(c+1,r+1,V[(r+1)*m.c+c+1]),e=P(c,r+1,V[(r+1)*m.c+c]),t=((V[r*m.c+c]+V[r*m.c+c+1]+V[(r+1)*m.c+c]+V[(r+1)*m.c+c+1])/4-mn)/rg;
+  Q.push({p:[a,b,d,e],z:(a[2]+b[2]+d[2]+e[2])/4,t:t,s:SEL[r*m.c+c]||SEL[r*m.c+c+1]||SEL[(r+1)*m.c+c]||SEL[(r+1)*m.c+c+1]})}
+ Q.sort(function(p,q){return q.z-p.z});Q.forEach(function(q){x.beginPath();q.p.forEach(function(p,i){if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1])});x.closePath();
+  x.fillStyle='hsl('+Math.round(220-220*q.t)+',60%,'+(q.s?'60%':'40%')+')';x.fill();x.strokeStyle=q.s?'#fff':'rgba(0,0,0,.35)';x.lineWidth=q.s?1.4:.6;x.stroke()});
+ x.fillStyle='#8b949e';x.fillText('ลากเพื่อหมุน / drag to rotate',6,h-6)}
+(function(){var cv=$('cv'),d=0,px=0,py=0;cv.addEventListener('pointerdown',function(e){d=1;px=e.clientX;py=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener('pointermove',function(e){if(!d)return;AZ+=(e.clientX-px)*.01;EL=Math.max(.05,Math.min(1.5,EL+(e.clientY-py)*.01));px=e.clientX;py=e.clientY;gp()});
+ cv.addEventListener('pointerup',function(){d=0});cv.addEventListener('pointercancel',function(){d=0})})();
+
+function ex(){var o=$('op').value;if(o=='sm')sm3();else if(o=='ih')ip('h');else if(o=='iv')ip('v');else if(o=='ib')ip('b');else if(o=='c')cmp();else ap(o)}
+function cmp(){var m=MP[CUR],k=Object.keys(SEL);if(!D||!m||!k.length){ms('เลือกช่องก่อน / select cells first','warn');return}var s=TY[m.t][0];
+ push(k.map(function(i){return[cad(m,+i),s]}));k.forEach(function(i){var a=cad(m,+i);for(var j=0;j<s;j++)D[a+j]=O[a+j]});R()}
+
+/* ---- AUTO TUNE: ใช้ข้อมูล AFR ที่เกจบันทึกไว้ (/afr) ปรับตารางน้ำมัน ---- */
+function atN(id,d){var v=parseFloat($(id).value);return isNaN(v)?d:v}
+function atPop(){var m=MP[CUR],h='<option value=c>ค่า Target ด้านบน</option>',cur=$('at_tm').value;
+ MP.forEach(function(q,i){if(m&&i!=CUR&&q.c==m.c&&q.r==m.r&&q.k!='f'&&m.c>1&&m.r>1)h+='<option value='+i+'>ตาราง: '+E(q.n)+'</option>'});
+ $('at_tm').innerHTML=h;if(cur)$('at_tm').value=cur;if($('at_tm').selectedIndex<0)$('at_tm').selectedIndex=0;
+ $('atm0').innerHTML=m?'ตารางที่จะปรับ: <b>'+E(m.n)+'</b> ('+m.c+'&times;'+m.r+')  &mdash; เปลี่ยนได้ที่แท็บ MAP':'ยังไม่ได้เลือกตาราง'}
+function atCalc(){var m=MP[CUR];if(!D||!m)return{e:'โหลดไฟล์ .bin และเลือกตารางน้ำมันในแท็บ MAP ก่อน'};if(!mok(m))return{e:'ตารางอยู่นอกไฟล์'};
+ if(m.c<2||m.r<2)return{e:'ต้องเป็นตาราง 2 มิติ (RPM x TPS)'};if(!AFRD||!AFRD.m||!AFRD.m[1])return{e:'ยังไม่มีข้อมูล AFR จากเกจ'};
+ var am=axAuto(m),xs=[],ys=[],c,r,mxv=function(a){return Math.max.apply(null,a)},mnv=function(a){return Math.min.apply(null,a)};for(c=0;c<m.c;c++)xs.push(ax(m,'x',c));for(r=0;r<m.r;r++)ys.push(ax(m,'y',r));
+ if(xs.concat(ys).some(function(v){return typeof v!='number'||isNaN(v)}))return{e:'แกนของตารางไม่ใช่ตัวเลข'};
+ var G=AFRD,M=G.m[1],rb=G.rb[1],gs=G.rs||500,ga=G.ax,lo=atN('at_lo',9),hi=atN('at_hi',18),mp=atN('at_mx',8),db=atN('at_db',1),t1=atN('at_t1',14),t2=atN('at_t2',12.8),th=atN('at_th',70),
+  tm=$('at_tm').value,TM=tm=='c'?null:MP[+tm],inv=$('at_inv').value=='1',os=$('at_sel').checked&&Object.keys(SEL).length>0,sm=$('at_sm').checked,fl=$('at_fl').checked,n=m.c*m.r;
+ function run(rx){var RA=rx=='x'?xs:ys,TA=rx=='x'?ys:xs,rsc=atN('at_rs',0),tsc=atN('at_ts',0),L=[],P=[],A_={},T_={},F_={},i,k,
+   st={n:0,hit:0,skip:0,dead:0,fill:0,sum:0,mn:1e9,mx:-1e9};
+  if(!rsc)rsc=mxv(RA)>=4500?1:(axScale(mxv(RA),RPF,4500,20000)||1);if(!tsc)tsc=mxv(TA)<=101?1:(axScale(mxv(TA),TPF,60,101)||1);
+  RA=RA.map(function(v){return v*rsc});TA=TA.map(function(v){return v*tsc});var tw_=rx=='x'?'y':'x',cal='';
+   if(tadc(m,tw_)){if(tcOk(AFRD.tc)){TA=TA.map(function(v){return tcPct(AFRD.tc,v*256/100)});cal=' (แกน TPS ไฟล์=ADC แปลงเป็น % จริงของ ECU แล้ว)'}else cal=' (ยังไม่ได้เทียบคันเร่ง: ขี่/บิดคันเร่งให้ช่วงกว้างก่อน ผลอาจเพี้ยนที่ช่อง TPS สูง)'}
+  if(mxv(RA)<1500)return{e:'หาแกนรอบ (RPM) ไม่เจอ ค่าสูงสุดของแกนรอบ = '+mxv(RA)+'  กด AUTO AXIS ในหน้า MAP หรือเปลี่ยน "แกนรอบอยู่ที่" / "สเกลแกนรอบ"'};
+  for(i=0;i<n;i++){if(os&&!SEL[i])continue;var rr=Math.floor(i/m.c),cc=i%m.c,
+   rpm=rx=='x'?RA[cc]:RA[rr],tps=rx=='x'?TA[rr]:TA[cc],gr=Math.round((rpm-rb)/gs);if(gr<0||gr>=M.length||Math.abs(rpm-(rb+gr*gs))>gs*.5+1)continue;
+   var gc=0,bd=1e9,d;for(k=0;k<ga.length;k++){d=Math.abs(tps-ga[k]);if(d<bd){bd=d;gc=k}}
+   var hf=Math.max(gc>0?ga[gc]-ga[gc-1]:0,gc<ga.length-1?ga[gc+1]-ga[gc]:0)/2;if(bd>hf+0.01)continue;
+   var a=M[gr]&&M[gr][gc];if(a==null)continue;st.n++;if(a<lo||a>hi){st.skip++;continue}
+   var tg=TM?gv(TM,cad(TM,i)):(tps>=th?t2:t1);if(!(tg>0))continue;st.hit++;
+   var q=a/tg;if(inv)q=1/q;P[i]=(q-1)*100;A_[i]=a;T_[i]=tg}
+  /* เนียน: ผสมค่าเฉลี่ยช่องรอบข้าง (ตัดสไปก์)  เติมช่องว่างที่ล้อมด้วยช่องมีข้อมูลอย่างน้อย 2 ช่อง */
+  if(sm||fl){var Q=P.slice(),nb=function(i){var c=i%m.c,r=(i-c)/m.c,s=0,w=0,dr,dc,z,ww;for(dr=-1;dr<=1;dr++)for(dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;if(c+dc<0||c+dc>=m.c||r+dr<0||r+dr>=m.r)continue;z=P[i+dr*m.c+dc];if(z==null)continue;ww=(dr&&dc)?1:2;s+=z*ww;w+=ww}return w?[s/w,w]:null};
+   for(i=0;i<n;i++){if(os&&!SEL[i])continue;var N=nb(i);if(P[i]!=null){if(sm&&N)Q[i]=P[i]*.6+N[0]*.4}else if(fl&&N&&N[1]>=4){Q[i]=N[0]*.7;F_[i]=1}}P=Q}
+  for(i=0;i<n;i++){var p=P[i];if(p==null)continue;if(Math.abs(p)<db){st.dead++;continue}p=Math.max(-mp,Math.min(mp,p));
+   L.push({i:i,p:p,a:A_[i],t:T_[i],f:F_[i]});if(F_[i])st.fill++;st.sum+=p;if(p<st.mn)st.mn=p;if(p>st.mx)st.mx=p}
+  return{L:L,st:st,rx:rx,ai:'แกน: รอบ '+Math.round(mnv(RA))+'-'+Math.round(mxv(RA))+' rpm (แกน '+rx.toUpperCase()+') · TPS '+Math.round(mnv(TA))+'-'+Math.round(mxv(TA))+'%'+cal}}
+ var sl=$('at_rx').value,auto=!(sl=='x'||sl=='y'),f0=auto?(m.rx=='x'||m.rx=='y'?m.rx:(mxv(xs)>=mxv(ys)?'x':'y')):sl,R0=run(f0);
+ if(auto&&(R0.e||!R0.st.n)){var R1=run(f0=='x'?'y':'x');if(!R1.e&&R1.st.n){R0=R1;m.rx=R1.rx;mst()}}   // แกนที่เดาไว้จับคู่กับข้อมูล AFR ไม่ได้เลย: ลองสลับรอบ/TPS
+ R0.am=am;return R0}
+function atCov(){var M=AFRD&&AFRD.m&&AFRD.m[1],n=0,t=0;if(M)M.forEach(function(r){r.forEach(function(v){t++;if(v!=null)n++})});return n+'/'+t}
+function atShow(R_,pre){var s=R_.st,t=pre+(R_.am?R_.am+' · ':'')+R_.ai+' · ข้อมูล AFR ในเกจ '+atCov()+' ช่อง · จับคู่กับตารางได้ '+s.n+' ช่อง (นอกช่วงเชื่อถือ '+s.skip+') · จะปรับ '+R_.L.length+' ช่อง'+(s.fill?' (เติมจากช่องข้างเคียง '+s.fill+')':'')+(R_.L.length?' (เฉลี่ย '+(s.sum/R_.L.length).toFixed(1)+'% , '+s.mn.toFixed(1)+'% ถึง +'+s.mx.toFixed(1)+'%)':'')+' · ต่างน้อยกว่าเกณฑ์ '+s.dead;
+ $('ats').textContent=t;$('ats').className='m '+(R_.L.length?'ok':'warn');ATL=R_.L;atv()}
+function atGo(auto){var m=MP[CUR];if(!D||!m){$('ats').textContent='โหลดไฟล์ .bin และเลือกตารางน้ำมันในแท็บ MAP ก่อน';$('ats').className='m bad';return}
+ $('ats').textContent='กำลังดึงข้อมูล AFR จากเกจ...';$('ats').className='m';
+ fetch('/afr').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AFRD=j;var c=atCalc();if(c.e){$('ats').textContent=c.e;$('ats').className='m bad';ATL=null;atv();return}
+  if(auto)atDo(c);else atShow(c,'PREVIEW: ')}).catch(function(){$('ats').textContent='ดึงข้อมูล AFR จากเกจไม่ได้ (ต่อ WiFi เกจอยู่ไหม / ยังไม่เคยบันทึก AFR)';$('ats').className='m bad'})}
+function atApply(){var c=atCalc();if(c.e){$('ats').textContent=c.e+(AFRD?'':' (กด FETCH + PREVIEW ก่อน)');$('ats').className='m bad';return}atDo(c)}
+function atDo(c){var m=MP[CUR],s=TY[m.t][0];if(!c.L.length){atShow(c,'ไม่มีช่องให้ปรับ: ');return}
+ push(c.L.map(function(x){return[cad(m,x.i),s]}));var ch_=0;
+ c.L.forEach(function(x){var a=cad(m,x.i),b0=rd(a,m.t);sv(m,a,gv(m,a)*(1+x.p/100));if(rd(a,m.t)!=b0)ch_++});
+ var t='AUTO TUNE: '+(c.am?c.am+' · ':'')+c.ai+' · ปรับจริง '+ch_+' ช่อง จาก '+c.L.length+' ช่องที่คำนวณ (ค่าที่ต่างน้อยกว่า 1 หน่วยดิบถูกปัดทิ้ง) · UNDO ได้ · ก่อนขี่รอบถัดไปให้ FLASH แล้วกด CLEAR AFR LOG';
+ R();$('ats').textContent=t;$('ats').className='m ok'}
+function atClr(){if(!confirm('ล้างข้อมูล AFR ที่เกจบันทึกไว้ (แผ่น AFR)?  ควรล้างหลังปรับแล้ว เพื่อให้เก็บข้อมูลใหม่ที่ตรงกับแมพใหม่'))return;
+ fetch('/c?n=afrclr&t=1').then(function(){AFRD=null;ATL=null;atv();$('ats').textContent='ล้างข้อมูล AFR ในเกจแล้ว';$('ats').className='m ok'}).catch(function(){$('ats').textContent='ล้างไม่สำเร็จ';$('ats').className='m bad'})}
+function atv(){atPop();var m=MP[CUR],g=$('atv');if(!m||!ATL||!ATL.length||!D){g.innerHTML='';return}var P={},i,r,c;ATL.forEach(function(x){P[x.i]=x});
+ var h='<table class=g><tr><th class=cn></th>';for(c=0;c<m.c;c++)h+='<th class=cx>'+ax(m,'x',c)+'</th>';h+='</tr>';
+ for(r=0;r<m.r;r++){h+='<tr><th class=rx>'+ax(m,'y',r)+'</th>';for(c=0;c<m.c;c++){i=r*m.c+c;var x=P[i];
+  h+=x?'<td style="background:hsl('+(x.p>0?28:208)+',70%,'+Math.round(18+Math.min(Math.abs(x.p),10)*2.6)+'%)" title="'+(x.f?'เติมจากช่องข้างเคียง':'AFR '+x.a.toFixed(1)+' → '+x.t.toFixed(1))+'"'+(x.f?' style="opacity:.65"':'')+'>'+(x.p>0?'+':'')+x.p.toFixed(1)+'</td>':'<td></td>'}h+='</tr>'}
+ g.innerHTML=h+'</table>'}
+
+/* ---- แกน RPM / TPS: ตั้งแอดเดรส แก้ค่า หาอัตโนมัติ ---- */
+function axT(m,w){return m[w+'t']||m.at||'u8'}
+function axF(m,w){return m[w+'f']!=null?m[w+'f']:(m.af||1)}
+function axO(m,w){return m[w+'o']!=null?m[w+'o']:(m.ao||0)}
+function axAd(m,w,i){var A=m[w+'a'];if(A==null||A<0)return-1;var s=TY[axT(m,w)][0],a=A+i*(m[w+'s']||s);return(a>=0&&a+s<=D.length)?a:-1}
+function axw(m,w,i,v){var a=axAd(m,w,i);if(a>=0){wr(a,axT(m,w),(v-axO(m,w))/axF(m,w));return[a,TY[axT(m,w)][0]]}
+ var n=w=='x'?m.c:m.r,L=m[w+'l']||[],k;for(k=0;k<n;k++)if(L[k]==null)L[k]=ax(m,w,k);L[i]=v;m[w+'l']=L;return null}
+function axOne(w,i){var m=MP[CUR];if(!D||!m)return;var v=prompt((w=='x'?'X':'Y')+'['+i+'] (ค่าจริง)',ax(m,w,i));if(v===null)return;var x=parseFloat(String(v).replace(',','.'));if(isNaN(x))return;
+ var q=[],a=axAd(m,w,i);if(a>=0)q.push([a,TY[axT(m,w)][0]]);if(q.length)push(q);axw(m,w,i,x);mst();R()}
+function axVals(w){var m=MP[CUR];if(!D||!m)return;var n=w=='x'?m.c:m.r,c=[],i;for(i=0;i<n;i++)c.push(ax(m,w,i));
+ var v=prompt('แก้ค่าแกน '+w.toUpperCase()+' ทั้งหมด '+n+' ค่า (คั่นด้วยจุลภาค/ช่องว่าง)',c.join(', '));if(v===null)return;
+ var a=String(v).split(/[\s,;]+/).filter(function(t){return t!==''}).map(function(t){return parseFloat(t.replace(',','.'))});
+ if(a.length!=n||a.some(isNaN)){$('axm').textContent='ต้องใส่ '+n+' ค่าเป็นตัวเลข (ใส่มา '+a.length+')';$('axm').className='m bad';return}
+ var q=[];for(i=0;i<n;i++){var d=axAd(m,w,i);if(d>=0)q.push([d,TY[axT(m,w)][0]])}if(q.length)push(q);
+ a.forEach(function(x,i){axw(m,w,i,x)});mst();R();$('axm').textContent='แก้แกน '+w.toUpperCase()+' แล้ว'+(q.length?' (เขียนลงไฟล์ bin · UNDO ได้)':' (ยังไม่ได้ตั้งแอดเดรส = เก็บเป็นป้ายค่าแสดงผลเท่านั้น ไม่ได้เขียนลง bin)');$('axm').className='m '+(q.length?'ok':'warn')}
+function axTog(){var e=$('axp');e.style.display=e.style.display=='none'?'block':'none';$('bax').className=(e.style.display=='none'?'g':'on')+' sm';if(e.style.display!='none')axOpen()}
+function axOpen(){var m=MP[CUR];if(!m){return}['x','y'].forEach(function(w){var A=m[w+'a'];
+ $('ax'+w).value=(A==null||A<0)?'':H(A,6);$('at'+w).value=axT(m,w);$('af'+w).value=axF(m,w);$('ao'+w).value=axO(m,w);$('as'+w).value=m[w+'s']||0;$('a_'+w+'n').textContent=(w=='x'?m.c:m.r)+' ค่า'});
+ $('a_rx').value=m.rx||'a'}
+function axSave(){var m=MP[CUR];if(!m)return;['x','y'].forEach(function(w){var a=$('ax'+w).value.trim(),A=a===''?-1:parseInt(a,16);if(isNaN(A))A=-1;
+ m[w+'a']=A;m[w+'t']=$('at'+w).value;m[w+'f']=parseFloat($('af'+w).value)||1;m[w+'o']=parseFloat($('ao'+w).value)||0;m[w+'s']=Math.max(0,parseInt($('as'+w).value)||0);if(A>=0)delete m[w+'l']});
+ m.rx=$('a_rx').value;var r=lax(m);if(!r.e){m[r.rx+'u']='RPM';m[r.rx=='x'?'yu':'xu']='TPS %'}mst();R();$('axm').textContent='บันทึกแกนแล้ว';$('axm').className='m ok'}
+function axCands(m,w){var n=w=='x'?m.c:m.r,L=[],K=[],mz=m.c*m.r*TY[m.t][0],lo=Math.max(0,m.a-6144),hi=Math.min(D.length,m.a+mz+6144);if(n<2)return K;
+ ['u8','u16l','u16b'].forEach(function(t){var s=TY[t][0],a,k,v,pv,ok,mx;for(a=lo;a+n*s<=hi;a++){ok=1;pv=-1;mx=0;for(k=0;k<n;k++){v=rd(a+k*s,t);if(v<=pv||v>=(s==1?255:65535)){ok=0;break}pv=v;mx=v}
+  if(ok&&(a+n*s<=m.a||a>=m.a+mz)&&!(rd(a+s,t)-rd(a,t)==1&&mx-rd(a,t)==n-1))L.push({a:a,t:t,s:s,n:n,d:Math.min(Math.abs(a+n*s-m.a),Math.abs(a-(m.a+mz)))+(s>1&&(a&1)?64:0)})}});
+ L.sort(function(p,q){return p.d-q.d});L.forEach(function(c){if(K.length<6&&!K.some(function(k){return c.a<k.a+n*k.s&&k.a<c.a+n*c.s}))K.push(c)});return K}
+function axFind(){var m=MP[CUR];if(!D||!m){return}var o=$('axc'),h='';
+ ['x','y'].forEach(function(w){var n=w=='x'?m.c:m.r;if(n<2)return;var K=axCands(m,w);
+  h+='<span class=m style="width:100%;margin:2px 0">'+w.toUpperCase()+' ('+n+' ค่า):'+(K.length?'':' ไม่พบ')+'</span>';
+  K.forEach(function(c){var v=[];for(var k=0;k<n;k++)v.push(rd(c.a+k*c.s,c.t));
+   h+='<span class="chip" style="cursor:pointer" onclick="axUse(\''+w+'\','+c.a+',\''+c.t+'\')">0x'+H(c.a,6)+' '+c.t+' ['+v.slice(0,3).join(',')+'...'+v[n-1]+']</span>'})});
+ o.innerHTML=h;$('axm').textContent='แตะตัวเลือกเพื่อใช้เป็นแกน (หา sequence ที่เพิ่มขึ้นทีละค่าใกล้ตาราง) แล้วปรับ factor ให้เป็นรอบ/% จริง';$('axm').className='m'}
+/* AUTO AXIS: หาแกนรอบ+TPS ใกล้ตารางเอง เดาสเกลให้ได้รอบ 4500-20000 / TPS 60-100% แล้วตั้งให้เลย (ไม่แตะตารางที่ตั้งแกนไว้แล้ว) */
+var RPF=[1,50,25,100,12.5,0.25,10,0.5,2,31.25,40],TPF=[1,0.5,100/255,0.4,100/1023,100/1024,100/4095,0.25,0.1];
+function axHas(m,w){return(m[w+'a']!=null&&m[w+'a']>=0)||!!m[w+'l']}
+function axScale(mx,F,lo,hi){for(var i=0;i<F.length;i++)if(mx*F[i]>=lo&&mx*F[i]<=hi)return F[i];return 0}
+function axAuto(m,force){if(!D||!m||m.k=='f'||m.c<2||m.r<2||!mok(m)||(!force&&(m.at_try||axHas(m,'x')||axHas(m,'y'))))return'';if(gxMap(m)){m.at_try=1;mst();return'AXIS: อ่านจากตารางแกนในไฟล์ RPM 0x'+H(GX.r.a,6)+' · TPS 0x'+H(GX.t.a,6)}
+ m.at_try=1;
+ var C={x:axCands(m,'x').slice(0,4),y:axCands(m,'y').slice(0,4)},B=null,N={x:m.c,y:m.r};
+ [['x','y'],['y','x']].forEach(function(p){var Rw=p[0],Tw=p[1];C[Rw].forEach(function(r){var mr=rd(r.a+(N[Rw]-1)*r.s,r.t),fr=axScale(mr,RPF,4500,20000);if(!fr)return;
+  C[Tw].forEach(function(t){if(t.a<r.a+r.n*r.s&&r.a<t.a+t.n*t.s)return;var mt=rd(t.a+(N[Tw]-1)*t.s,t.t),ft=axScale(mt,TPF,60,101);if(!ft)return;
+   var sc=r.d+t.d+(t.s==2?5000:0)+(r.s==1?300:0)+(N[Rw]>=N[Tw]?0:200)+Math.abs(100-mt*ft)*30;if(!B||sc<B.sc)B={sc:sc,Rw:Rw,Tw:Tw,r:r,t:t,fr:fr,ft:ft,mr:mr,mt:mt}})})});
+ if(!B)return'';
+ [[B.Rw,B.r,B.fr],[B.Tw,B.t,B.ft]].forEach(function(q){var w=q[0],c=q[1];m[w+'a']=c.a;m[w+'t']=c.t;m[w+'f']=q[2];m[w+'o']=0;m[w+'s']=0;delete m[w+'l']});
+ m.rx=B.Rw;m[B.Rw+'u']='RPM';m[B.Tw+'u']='TPS %';mst();
+ return'AUTO AXIS: รอบ = แกน '+B.Rw.toUpperCase()+' 0x'+H(B.r.a,6)+' '+B.r.t+' ×'+ +B.fr.toFixed(3)+' (สูงสุด '+Math.round(B.mr*B.fr)+' rpm) · TPS = แกน '+B.Tw.toUpperCase()+' 0x'+H(B.t.a,6)+' '+B.t.t+' ×'+ +B.ft.toFixed(3)+' (สูงสุด '+Math.round(B.mt*B.ft)+'%)'}
+function axAutoBtn(){var m=MP[CUR];if(!D||!m)return;var r=axAuto(m,1);$('axm').textContent=r||'หาแกนอัตโนมัติไม่เจอ (ไม่มีแกนที่เพิ่มขึ้นใกล้ตารางนี้) ใช้ FIND AXIS เลือกเอง';$('axm').className='m '+(r?'ok':'warn');axOpen();R()}
+/* ---- ตารางแกน RPM / TPS ในไฟล์ (แอดเดรสจริง ตั้งครั้งเดียว ใช้กับทุกตารางที่ขนาดตรงกัน) ---- */
+var GX={};
+(function(){['r','t'].forEach(function(k){$('gx'+k).innerHTML='<label>Address (hex)<input id=g'+k+'_a></label><label>Type<select id=g'+k+'_t>'+Object.keys(TY).map(function(t){return'<option>'+t+'</option>'}).join('')+'</select></label><label>Count<input id=g'+k+'_n></label><label>Factor (พิมพ์ 100/1023 ได้)<input id=g'+k+'_f></label><label>Offset<input id=g'+k+'_o></label>'})})();
+function gxN(v,d){v=String(v).trim();if(v==='')return d;var p=v.split('/'),a=parseFloat(p[0]),b=p.length==2?parseFloat(p[1]):1;return(isNaN(a)||!b)?d:a/b}
+function gxKey(){return'ktec_gx_'+(D?D.length:0)}
+function gxFill(){['r','t'].forEach(function(k){var g=GX[k]||{};$('g'+k+'_a').value=g.a>=0?H(g.a,6):'';$('g'+k+'_t').value=g.t||'u8';$('g'+k+'_n').value=g.n||'';$('g'+k+'_f').value=g.f!=null?g.f:1;$('g'+k+'_o').value=g.o||0})}
+function gxLoad(){GX={};try{var v=localStorage.getItem(gxKey());if(v)GX=JSON.parse(v)||{}}catch(e){}gxFill();var n=0;MP.forEach(function(m){if(gxMap(m))n++});if(n)mst()}
+function gxMap(m,ow){if(!D||!GX.r||!GX.t||m.k=='f'||m.c<2||m.r<2||(!ow&&(axHas(m,'x')||axHas(m,'y'))&&!m.ag))return false;
+ var R_=GX.r,T=GX.t,rx=(m.c==R_.n&&m.r==T.n)?'x':((m.c==T.n&&m.r==R_.n)?'y':'');if(!rx)return false;var q={x:rx=='x'?R_:T,y:rx=='x'?T:R_};
+ if(['x','y'].some(function(w){var g=q[w];return g.a+g.n*TY[g.t][0]>D.length}))return false;
+ ['x','y'].forEach(function(w){var g=q[w];m[w+'a']=g.a;m[w+'t']=g.t;m[w+'f']=g.f;m[w+'o']=g.o;m[w+'s']=0;delete m[w+'l']});
+ m.rx=rx;m.xu=rx=='x'?'RPM':'TPS %';m.yu=rx=='x'?'TPS %':'RPM';m.ag=1;return true}
+function gxSave(){if(!D){$('gxm').textContent='โหลดไฟล์ .bin ก่อน';$('gxm').className='m bad';return}
+ var e='';['r','t'].forEach(function(k){var a=$('g'+k+'_a').value.trim(),n=parseInt($('g'+k+'_n').value)||0,A=parseInt(a,16),t=$('g'+k+'_t').value;
+  if(a===''&&!n){delete GX[k];return}
+  if(isNaN(A)||A<0||n<2){e='ใส่แอดเดรส (hex) และจำนวนค่า (Count >= 2) ของตาราง '+(k=='r'?'RPM':'TPS')+' ให้ครบ';return}
+  if(A+n*TY[t][0]>D.length){e='ตาราง '+(k=='r'?'RPM':'TPS')+' เลยขนาดไฟล์';return}
+  GX[k]={a:A,t:t,n:n,f:gxN($('g'+k+'_f').value,1)||1,o:gxN($('g'+k+'_o').value,0)}});
+ if(e){$('gxm').textContent=e;$('gxm').className='m bad';return}
+ try{localStorage.setItem(gxKey(),JSON.stringify(GX))}catch(x){}
+ var ow=$('gx_ow').checked,n=0;MP.forEach(function(m){if(gxMap(m,ow))n++});mst();R();if($('axp').style.display!='none')axOpen();
+ var rv=GX.r?[0,GX.r.n-1].map(function(i){return Math.round(rd(GX.r.a+i*TY[GX.r.t][0],GX.r.t)*GX.r.f+GX.r.o)}):null,tv=GX.t?[0,GX.t.n-1].map(function(i){return+(rd(GX.t.a+i*TY[GX.t.t][0],GX.t.t)*GX.t.f+GX.t.o).toFixed(1)}):null;
+ $('gxm').textContent='บันทึกแล้ว · ใช้กับ '+n+' ตาราง'+(rv?' · RPM '+rv[0]+' → '+rv[1]:'')+(tv?' · TPS '+tv[0]+' → '+tv[1]+'%':'')+(GX.r&&GX.t?' (ถ้าตัวเลขไม่ใช่รอบ/% จริง ปรับ Factor/Offset)':'');$('gxm').className='m ok'}
+function gxClr(){GX={};try{localStorage.removeItem(gxKey())}catch(x){}gxFill();$('gxc').innerHTML='';$('gxm').textContent='ล้างตารางแกนแล้ว (แกนที่ตั้งไว้ในตารางแต่ละอันยังอยู่)';$('gxm').className='m'}
+/* FIND IN FILE: หาลำดับค่าที่เพิ่มขึ้นทั้งไฟล์ ความยาวเท่าคอลัมน์/แถวของตารางที่เลือก แล้วให้คะแนนว่าเป็นแกน RPM (สูงสุด ~4500-20000) หรือ TPS (สูงสุด ~100%) */
+function gxFind(){var m=MP[CUR];if(!D||!m||m.c<2||m.r<2){$('gxm').textContent='โหลดไฟล์ และเลือกตาราง 2 มิติ (ขนาดจะใช้เป็นจำนวนค่าของแกน) ก่อน';$('gxm').className='m bad';return}
+ var ns=m.c==m.r?[m.c]:[m.c,m.r],h='',mz=m.c*m.r*TY[m.t][0];
+ var TK=[],Hs={},ADC=[100/255,100/1023,100/1024,100/4095,0.4];
+ [['t','TPS',TPF,60,101,function(v){return Math.abs(100-v)}],['r','RPM',RPF,4500,20000,function(v){return Math.abs(v-12000)/1000}]].forEach(function(q){var k=q[0],L=[],h='';
+  ns.forEach(function(n){['u8','u16l','u16b'].forEach(function(t){var s=TY[t][0],a,j,v,pv,mx;for(a=0;a+n*s<=D.length;a++){pv=-1;mx=0;for(j=0;j<n;j++){v=rd(a+j*s,t);if(v<=pv&&!(j==0&&v==0)||v>=(s==1?255:65535)){mx=-1;break}pv=v;mx=v}
+   if(mx<0)continue;var f=axScale(mx,q[2],q[3],q[4]);if(!f||(a<m.a+mz&&m.a<a+n*s)||(s==1&&n>2&&rd(a+s,t)-rd(a,t)==1&&mx-rd(a,t)==n-1))continue;
+   var lb=0,lf=0,k,cap=s==1?255:65535,inm=function(k){return k>=m.a&&k<m.a+mz};   // ลำดับที่ยาวต่อเนื่องออกไปทั้งสองข้าง = ท่อนหนึ่งของลำดับที่ยาวกว่า ไม่ใช่แกนเต็ม
+   for(k=a-s;k>=0&&lb<64&&!inm(k)&&rd(k,t)>0&&rd(k,t)<rd(k+s,t);k-=s)lb++;
+   for(k=a+n*s;k+s<=D.length&&lf<64&&!inm(k)&&rd(k,t)>rd(k-s,t)&&rd(k,t)<cap;k+=s)lf++;
+   L.push({a:a,t:t,n:n,f:f,mx:mx,sc:q[5](mx*f)+(s>1&&(a&1)?3:0)+Math.min(8,Math.abs(a-m.a)/4096)+(lb||lf?3:0)})}})});
+  if(k=='r')L=L.filter(function(c){return!TK.some(function(z){return ADC.indexOf(z.f)>=0&&c.a<z.a+z.n*TY[z.t][0]&&z.a<c.a+c.n*TY[c.t][0]})});   // ลำดับที่สเกลเป็น ADC 8/10/12 บิตแล้วได้ 100% พอดี = TPS ไม่ใช่ RPM
+  L.sort(function(p,r){return p.sc-r.sc});var K=[];L.forEach(function(c){if(K.length<4&&!K.some(function(z){return c.a<z.a+z.n*TY[z.t][0]&&z.a<c.a+c.n*TY[c.t][0]}))K.push(c)});if(k=='t')TK=K;
+  h+='<span class=m style="width:100%;margin:2px 0">ตาราง '+q[1]+':'+(K.length?'':' ไม่พบ')+'</span>';
+  K.forEach(function(c){var s=TY[c.t][0],v=[0,1,c.n-1].map(function(i){var x=rd(c.a+i*s,c.t)*c.f;return Math.round(x*10)/10});
+   h+='<span class="chip" style="cursor:pointer" onclick="gxUse(\''+k+'\','+c.a+',\''+c.t+'\','+c.n+','+c.f+')">0x'+H(c.a,6)+' '+c.t+' ×'+ +c.f.toFixed(3)+' n='+c.n+' ['+v[0]+','+v[1]+'...'+v[2]+']</span>'});Hs[k]=h});
+ h=Hs.r+Hs.t;$('gxc').innerHTML=h;$('gxm').textContent='แตะตัวเลือกของ RPM และ TPS อย่างละอัน (เลือกจากแอดเดรสที่ตรงกับไฟล์/ECU ของคุณ) แล้วกด SAVE + APPLY ALL';$('gxm').className='m'}
+function gxUse(k,a,t,n,f){$('g'+k+'_a').value=H(a,6);$('g'+k+'_t').value=t;$('g'+k+'_n').value=n;$('g'+k+'_f').value=f;$('g'+k+'_o').value=0}
+function axUse(w,a,t){$('ax'+w).value=H(a,6);$('at'+w).value=t;axSave()}
+
+/* ---- LIVE: ตัวชี้ RPM/TPS สดบนตาราง (อ่านจาก /lv ถี่ ๆ  + ลูกบอลเลื่อนนุ่ม + รอยทางช่องที่ค่าวิ่งผ่าน) ---- */
+/* ---- แกน TPS ในไฟล์ = ADC ดิบ (สเกล 0-72% ของ 5V)  เกจอ่านได้ทั้ง ADC ดิบ (w) และ % ของ ECU (t) -> เทียบกันในหน่วยเดียวกัน ---- */
+function adcF(f){return[100/255,100/1023,100/1024,100/4095,0.4,0.390625].some(function(z){return Math.abs(f-z)<z*.02})}
+function tcOk(c){return!!c&&c.length==4&&c[0]>=0&&c[2]-c[0]>=30&&c[3]-c[1]>=100}
+function tcPct(c,w){var p=(c[1]+(w-c[0])*(c[3]-c[1])/(c[2]-c[0]))/10;return Math.max(0,Math.min(100,p))}
+function tadc(m,w){var f=m[w+'f']!=null?m[w+'f']:(m.af||1),o=m[w+'o']!=null?m[w+'o']:(m.ao||0);return LV.tm==1||(LV.tm==0&&!o&&adcF(f))}
+function ltmt(){LV.tm=(LV.tm+1)%3;$('lv_tm').textContent='TPS: '+['AUTO','ADC','%'][LV.tm];LV.mk=null;LV.k=''}
+function ltg(m,i,tp){var tm=$('at_tm').value,TM=(tm&&tm!='c')?MP[+tm]:null;return TM?gv(TM,cad(TM,i)):(tp>=atN('at_th',70)?atN('at_t2',12.8):atN('at_t1',14))}
+function lfix(){var m=MP[CUR];if(!D||!m||!(LV.fx&&LV.fx.i>=0)){ms('ยังไม่มีค่า AFR สด (เครื่องต้องติดและ AFR ต้องขึ้น)','warn');return}
+ var x=LV.fx,s=TY[m.t][0],a=cad(m,x.i),mp=atN('at_mx',8),p=Math.max(-mp,Math.min(mp,x.p));
+ if(Math.abs(p)<atN('at_db',1)){ms('AFR ใกล้เป้าแล้ว ไม่ต้องปรับ');return}
+ push([[a,s]]);sv(m,a,gv(m,a)*(1+p/100));R();ms('ปรับช่องสด '+(p>=0?'+':'')+p.toFixed(1)+'% (AFR '+x.a.toFixed(1)+' -> เป้า '+x.t.toFixed(1)+') · UNDO ได้ · FLASH ก่อนทดสอบใหม่')}
+function lax(m){var X=[],Y=[],c,r;axAuto(m);var hx=m.xa>=0||m.xl,hy=m.ya>=0||m.yl;if(!hx&&!hy)return{e:'ยังไม่ได้ตั้งแกน RPM/TPS (กดปุ่ม AXIS)'};
+ for(c=0;c<m.c;c++)X.push(ax(m,'x',c));for(r=0;r<m.r;r++)Y.push(ax(m,'y',r));
+ if(X.concat(Y).some(function(v){return typeof v!='number'||isNaN(v)}))return{e:'แกนไม่ใช่ตัวเลข'};
+ var mx=function(a){return Math.max.apply(null,a)},sl=m.rx,rx=(sl=='x'||sl=='y')?sl:(mx(X)>=mx(Y)?'x':'y');return{rx:rx,X:X,Y:Y}}
+function lfi(A,v){var k=0,b=1e18,d,i;for(i=0;i<A.length;i++){d=Math.abs(A[i]-v);if(d<b){b=d;k=i}}var n=k;if(v>A[k]&&k<A.length-1)n=k+1;else if(v<A[k]&&k>0)n=k-1;
+ if(n==k)return k;var z=A[n]-A[k],w=z?(v-A[k])/z:0;return k+(n-k)*Math.max(0,Math.min(1,w))}
+function lcl(){for(var i=0;i<LV.p.length;i++)LV.p[i].classList.remove('lv','lw','lh');LV.p=[]}
+function lw(t){var w=$('lv_w');if(w){w.textContent=t||'';w.style.display=t?'':'none'}}
+function lt(i,t){var e=$(i);if(e&&e.textContent!==t)e.textContent=t}
+function lta(i){var e=CE[i],n=LV.vis[i];if(!e)return;e.classList.remove('lt1','lt2','lt3');if(n)e.classList.add(n>=12?'lt3':n>=4?'lt2':'lt1')}
+function lvs(d){var m=MP[CUR];if(!LV.on||!D||!m||m.k=='f'||m.c<2||m.r<2||!mok(m)||!CE.length){LV.mk=null;return}
+ if(!d.ok){lw('NO ECU DATA');return}
+ var q=lax(m);if(q.e){lw(q.e);LV.mk=null;return}lw('');
+ var tw=q.rx=='x'?'y':'x',ra=d.w>0&&tadc(m,tw),tv=ra?d.w*100/256:d.tps,a=lfi(q.rx=='x'?q.X:q.Y,d.rpm),b=lfi(q.rx=='x'?q.Y:q.X,tv),fc=q.rx=='x'?a:b,fr=q.rx=='x'?b:a;
+ fc=Math.max(0,Math.min(m.c-1,fc));fr=Math.max(0,Math.min(m.r-1,fr));
+ if(LV.mk!==m){LV.mk=m;LV.dx=fc;LV.dy=fr;LV.pf=null;LV.li=-1;LV.vis={};LV.k=''}
+ if(LV.tr){var p=LV.pf||[fc,fr],n=Math.ceil(Math.max(Math.abs(fc-p[0]),Math.abs(fr-p[1]))*2)+1,i,u,ix,l=-1;
+  for(i=0;i<=n;i++){u=n?i/n:1;ix=Math.round(p[1]+(fr-p[1])*u)*m.c+Math.round(p[0]+(fc-p[0])*u);if(ix!=l){l=ix;if(ix!=LV.li){LV.vis[ix]=(LV.vis[ix]||0)+1;lta(ix)}}}LV.li=l}
+ LV.pf=[fc,fr];LV.tx=fc;LV.ty=fr;
+ var c0=Math.floor(fc),c1=Math.min(m.c-1,c0+1),r0=Math.floor(fr),r1=Math.min(m.r-1,r0+1),u1=fc-c0,w1=fr-r0,
+  v=function(r,c){return gv(m,cad(m,r*m.c+c))},vi=(v(r0,c0)*(1-u1)+v(r0,c1)*u1)*(1-w1)+(v(r1,c0)*(1-u1)+v(r1,c1)*u1)*w1,rc=Math.round(fr),cc=Math.round(fc);
+ lt('lv_r','RPM '+Math.round(d.rpm));lt('lv_t','TPS '+d.tps.toFixed(1)+'%'+(ra?' · ADC '+d.w+' ('+tv.toFixed(1)+')':''));lt('lv_a',d.fa?'AFR '+d.afr.toFixed(1):'AFR --');
+ lt('lv_c','ช่อง ['+rc+','+cc+'] = '+v(rc,cc).toFixed(m.d));lt('lv_i','ค่าสอดแทรก '+vi.toFixed(m.d+1));LV.sc=rc*m.c+cc;
+  var fe=$('lv_f');if(fe){if(d.fa&&d.rpm>=1200){var tg=ltg(m,LV.sc,d.tps),pc=(d.afr/tg-1)*100;if($('at_inv').value=='1')pc=(1/(d.afr/tg)-1)*100;LV.fx={i:LV.sc,p:pc,a:d.afr,t:tg};lt('lv_f','เป้า '+tg.toFixed(1)+' · ต้องปรับ '+(pc>=0?'+':'')+pc.toFixed(1)+'%');fe.className='ch '+(Math.abs(pc)<atN('at_db',1)?'ok':'warn')}else{LV.fx=0;lt('lv_f','เป้า -- (รอ AFR สด)');fe.className='ch'}}}
+function lvp(){var m=MP[CUR],o=$('lvd');
+ if(!LV.on||!D||!m||m.k=='f'||m.c<2||m.r<2||$('p0').style.display=='none'||!CE.length||LV.mk!==m){if(o)o.style.display='none';if(LV.k!=='-'){lcl();LV.k='-'}return}
+ var g=$('gr'),dx=Math.max(0,Math.min(m.c-1,LV.dx)),dy=Math.max(0,Math.min(m.r-1,LV.dy)),c0=Math.floor(dx),c1=Math.min(m.c-1,c0+1),r0=Math.floor(dy),r1=Math.min(m.r-1,r0+1),cc=Math.round(dx),cr=Math.round(dy),k=c0+','+r0+','+cc+','+cr;
+ if(k!=LV.k){var full=LV.k==='';LV.k=k;lcl();
+  [[r0,c0],[r0,c1],[r1,c0],[r1,c1]].forEach(function(z){var e=CE[z[0]*m.c+z[1]];if(e){e.classList.add('lw');LV.p.push(e)}});
+  var el=CE[cr*m.c+cc];if(el){el.classList.remove('lw');el.classList.add('lv');if(LV.p.indexOf(el)<0)LV.p.push(el)}
+  var hs=g.querySelectorAll('th.cx[data-c="'+cc+'"],th.rx[data-r="'+cr+'"]');for(var i=0;i<hs.length;i++){hs[i].classList.add('lh');LV.p.push(hs[i])}
+  if(full&&LV.tr)Object.keys(LV.vis).forEach(lta);
+  if(el){var l=el.offsetLeft,t=el.offsetTop;if(l<g.scrollLeft+60)g.scrollLeft=Math.max(0,l-60);else if(l+el.offsetWidth>g.scrollLeft+g.clientWidth)g.scrollLeft=l+el.offsetWidth-g.clientWidth+10;
+   if(t<g.scrollTop+34)g.scrollTop=Math.max(0,t-34);else if(t+el.offsetHeight>g.scrollTop+g.clientHeight)g.scrollTop=t+el.offsetHeight-g.clientHeight+10}}
+ if(o){var X=function(c){var e=CE[c];return e.offsetLeft+e.offsetWidth/2},Y=function(r){var e=CE[r*m.c];return e.offsetTop+e.offsetHeight/2},fx=dx-c0,fy=dy-r0;
+  o.style.display='block';o.style.left=(X(c0)*(1-fx)+X(c1)*fx)+'px';o.style.top=(Y(r0)*(1-fy)+Y(r1)*fy)+'px'}}
+function lvf(){if(!LV.on){LV.raf=0;return}LV.dx+=(LV.tx-LV.dx)*.4;LV.dy+=(LV.ty-LV.dy)*.4;lvp();LV.raf=requestAnimationFrame(lvf)}
+function lsel(){if(!(LV.sc>=0))return;SEL={};SEL[LV.sc]=1;AN=LV.sc;CU=LV.sc;ps()}
+function ltr(){LV.tr=LV.tr?0:1;$('lv_tr').textContent='TRAIL: '+(LV.tr?'ON':'OFF');if(!LV.tr)CE.forEach(function(e){e.classList.remove('lt1','lt2','lt3')});else{LV.pf=null;LV.k='';lvp()}}
+function lclr(){LV.vis={};LV.li=-1;LV.pf=null;CE.forEach(function(e){e.classList.remove('lt1','lt2','lt3')})}
+function lvt(){clearTimeout(LV.t);if(!LV.on)return;if(document.hidden){LV.t=setTimeout(lvt,500);return}
+ fetch('/lv',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){TCAL=j.c;lvs({rpm:+j.r||0,tps:+j.t||0,w:+j.w||0,afr:+j.a||0,fa:!!(j.k&2),ok:!!(j.k&1)})}).then(function(){LV.t=setTimeout(lvt,50)},function(){lw('LIVE: ต่อเกจไม่ได้ (เปิดหน้านี้จากเกจ 192.168.4.1/tune)');LV.t=setTimeout(lvt,600)})}
+function slv(){LV.on=LV.on?0:1;$('blv').textContent='LIVE: '+(LV.on?'ON':'OFF');$('blv').className=(LV.on?'on':'g')+' sm';LV.mk=null;LV.k='';
+ if(LV.on){lvt();if(!LV.raf)LV.raf=requestAnimationFrame(lvf)}else{clearTimeout(LV.t);lw('');lvp()}}
+
+function hex(){var o='';if(!D)return;if(HA>=D.length)HA=0;var e=Math.min(HA+256,D.length);
+ for(var a=HA;a<e;a+=16){var b='',s='';for(var i=0;i<16&&a+i<D.length;i++){var p=a+i,x=D[p];b+='<span class="hb'+(x!=O[p]?' ch':'')+(p==HS?' sel':'')+'" onclick=eb('+p+')>'+H(x,2)+'</span> ';s+=x>31&&x<127?E(String.fromCharCode(x)):'.'}
+  o+='<div class=hr><b>'+H(a,6)+'</b>  '+b+' <span class=as>'+s+'</span></div>'}
+ $('hv').innerHTML=o;$('ha').value=H(HA,6)}
+function eb(p){var v=prompt('0x'+H(p,6)+' = hex',H(D[p],2));if(v===null)return;v=parseInt(v,16);if(isNaN(v)||v<0||v>255)return;push([[p,1]]);D[p]=v;HS=p;R()}
+function hgo(){var a=parseInt($('ha').value,16);if(isNaN(a)||a<0||a>=D.length)return;HA=a&~15;R()}
+function hp(d){if(!D)return;HA=Math.max(0,Math.min(D.length-1,HA+d))&~15;R()}
+function hfd(){if(!D)return;var t=$('hf').value.replace(/[^0-9a-fA-F]/g,'');if(t.length<2||t.length%2){ms('Hex pattern invalid','warn');return}
+ var p=[];for(var i=0;i<t.length;i+=2)p.push(parseInt(t.substr(i,2),16));var f=fnd(D,p,HS+1,D.length);if(f<0)f=fnd(D,p,0,D.length);
+ if(f<0){ms('Not found','warn');return}HS=f;HA=f&~15;ms('Found at 0x'+H(f,6));R()}
+function cv_(){if(!D)return;var c=ch(),h='';if(!c.length)h='<div class=m>No changes</div>';
+ c.slice(0,300).forEach(function(x){var o='',n='';for(var i=0;i<Math.min(x[1],8);i++){o+=H(O[x[0]+i],2)+' ';n+=H(D[x[0]+i],2)+' '}
+  h+='<div class=cr onclick="HA=('+x[0]+'&~15);HS='+x[0]+';tab(1)"><b>'+H(x[0],6)+'</b><span>len '+x[1]+'</span><span>'+o+(x[1]>8?'..':'')+'&rarr; '+n+(x[1]>8?'..':'')+'</span></div>'});
+ if(c.length>300)h+='<div class=m>... +'+(c.length-300)+' more</div>';$('cx').innerHTML=h}
+function R(){tree();info();if($('p0').style.display!='none')grid();else if($('p1').style.display!='none')hex();else if($('p2').style.display!='none')cv_();else atv()}
+
+/* ---- save ---- */
+function out(){var e=new Uint8Array(D);if($('fx').checked&&isSh(D)){var k=shCk(D);if(k)for(var i=0;i<4;i++)e[k.at+i]=k.v[i]}return e}
+function sname(){var n=($('sn').value||'tuned.bin').replace(/ /g,'_').replace(/[^A-Za-z0-9._-]/g,'');if(!/\.bin$/i.test(n))n+='.bin';return n.length>39?n.slice(-39):n}
+function dl(){if(!D){ms('Load a file first','warn');return}var u=URL.createObjectURL(new Blob([out()],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=sname();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},800)}
+function upl(){if(!D){ms('Load a file first','warn');return}var n=sname(),fd=new FormData();fd.append('f',new Blob([out()],{type:'application/octet-stream'}),n);
+ var x=new XMLHttpRequest();$('ub').style.width='0';$('um').textContent='Uploading...';
+ x.upload.onprogress=function(e){if(e.lengthComputable)$('ub').style.width=Math.round(e.loaded*100/e.total)+'%'};
+ x.upload.onload=function(){$('ub').style.width='100%';$('um').textContent='Sent - saving, please wait...'};x.timeout=180000;
+ x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){j={ok:false,msg:'BAD RESPONSE'}}
+  $('um').innerHTML=(j.ok?'OK: ':'FAILED: ')+E(j.msg)+(j.ok?' &middot; <a href="/flash">ไปหน้า FLASH</a>':'');if(j.ok)rs()};
+ x.onerror=function(){$('um').textContent='UPLOAD ERROR (connection lost)'};x.ontimeout=function(){$('um').textContent='TIMEOUT'};x.open('POST','/up');x.send(fd)}
+window.onbeforeunload=function(){if(D&&ch().length)return'unsaved'};
+window.addEventListener('resize',function(){if(GM)gp();zrf()});
+var ZM=0,ZS=1,FT=0,HC=0;
+function zfit(){var g=$('gr'),t=g.querySelector('table.g'),m=MP[CUR];if(!t)return;t.style.width='';t.style.height='';
+ if(!FT||!m){g.style.setProperty('--z',ZS);return}
+ var w=g.clientWidth-2,h=g.clientHeight-2,z=Math.max(.45,Math.min(h/(m.r+1)/23,w/(m.c+1)/42,4));
+ g.style.setProperty('--z',z.toFixed(3));t.style.width=w+'px';t.style.height=h+'px'}
+function zrf(){zfit();LV.k='';lvp();if(GM)gp()}
+function zfs(){ZM=ZM?0:1;$('ed').classList.toggle('fz',!!ZM);document.body.style.overflow=ZM?'hidden':'';$('bzf').textContent=ZM?'EXIT FULL':'FULL';$('bzf').className=(ZM?'on':'g')+' sm';
+ try{if(ZM){var d=document.documentElement;if(d.requestFullscreen){var p=d.requestFullscreen();if(p&&p.catch)p.catch(function(){})}}else if(document.fullscreenElement){document.exitFullscreen()}}catch(e){}
+ setTimeout(zrf,60);setTimeout(zrf,350)}
+function zz(d){ZS=Math.max(.5,Math.min(3,+(ZS+d).toFixed(2)));if(FT){FT=0;$('gr').classList.remove('ft');$('bft').textContent='FIT: OFF';$('bft').className='g sm'}zrf()}
+function zft(){FT=FT?0:1;$('gr').classList.toggle('ft',!!FT);$('bft').textContent='FIT: '+(FT?'ON':'OFF');$('bft').className=(FT?'on':'g')+' sm';setTimeout(zrf,30)}
+function zhc(){HC=HC?0:1;$('ed').classList.toggle('hc',!!HC);$('bhc').textContent=HC?'SHOW TOOLS':'HIDE TOOLS';setTimeout(zrf,60)}
+function zmp(d){if(!MP.length)return;var i=CUR+d;if(i<0)i=MP.length-1;if(i>=MP.length)i=0;pk(i);setTimeout(zrf,60)}
+document.addEventListener('keydown',function(e){if(e.key=='Escape'&&ZM&&e.target.tagName!='INPUT'&&e.target.tagName!='TEXTAREA')zfs()});
+document.addEventListener('fullscreenchange',function(){setTimeout(zrf,120)});
+
+(function(){var h='';FD.forEach(function(f){var k=f[0],i='f_'+k;
+ if(k=='t'||k=='at')h+='<label>'+f[1]+'<select id='+i+'>'+Object.keys(TY).map(function(t){return'<option>'+t+'</option>'}).join('')+'</select></label>';
+ else h+='<label>'+f[1]+'<input id='+i+'></label>'});$('fg').innerHTML=h})();
+(function(){['x','y'].forEach(function(w){$('axf'+w).innerHTML='<label>Address (hex)<input id=ax'+w+'></label><label>Type<select id=at'+w+'>'+Object.keys(TY).map(function(t){return'<option>'+t+'</option>'}).join('')+'</select></label><label>Factor<input id=af'+w+'></label><label>Offset<input id=ao'+w+'></label><label>Stride bytes (0=auto)<input id=as'+w+'></label>'})})();
+$('lvi').innerHTML='<span class=ch id=lv_r>RPM --</span><span class=ch id=lv_t>TPS --</span><span class=ch id=lv_a>AFR --</span><span class=ch id=lv_f></span><span class="ch ok" id=lv_c></span><span class=ch id=lv_i></span><button class="on sm" onclick=lfix()>FIX LIVE CELL</button><button class="g sm" id=lv_tm onclick=ltmt()>TPS: AUTO</button><button class="g sm" onclick=lsel()>SELECT LIVE CELL</button><button class="g sm" id=lv_tr onclick=ltr()>TRAIL: ON</button><button class="g sm" onclick=lclr()>CLEAR TRAIL</button><span class="ch warn" id=lv_w style="display:none"></span>';
+fl();R();if(location.protocol!='file:'){ecGet();libList()}if(location.protocol!='file:'){lvt();LV.raf=requestAnimationFrame(lvf)}else LV.on=0,$('blv').textContent='LIVE: OFF',$('blv').className='g sm';
+</script><script>fetch('/s',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var A=[[40,140,255],[255,40,40],[40,230,90],[40,220,255],[255,140,20],[255,220,0],[255,70,170],[170,90,255],[235,235,245]],c=A[j.s.acc];if(j.s.rgb)c=null;if(c)document.documentElement.style.setProperty('--a','rgb('+c+')')}).catch(function(){})</script></body></html>
