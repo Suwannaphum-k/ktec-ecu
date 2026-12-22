@@ -103,7 +103,7 @@ button,.ar,#gear,#pill,#dd b,.sc{touch-action:manipulation}
 #previewPanel p{margin:7px 0 10px;color:#c7d0df}
 #previewPanel .pvopen{background:#ff8c14;color:#090909;border:0;border-radius:2px;padding:8px 12px;font-weight:800;letter-spacing:.04em;width:100%}
 #previewPanel .pvsub{display:block;margin-top:7px;color:#8c99ad;font-size:11px}
-#previewTag{position:fixed;right:10px;bottom:10px;z-index:999;padding:5px 8px;background:#111;border:1px solid #555;color:#ffb65c;border-radius:2px;font:700 10px Tahoma,sans-serif;letter-spacing:.08em}
+#previewTag{pointer-events:none;position:fixed;right:10px;bottom:10px;z-index:999;padding:5px 8px;background:#111;border:1px solid #555;color:#ffb65c;border-radius:2px;font:700 10px Tahoma,sans-serif;letter-spacing:.08em}
 #previewTag[hidden]{display:none}
 #bleBox{flex:none;border:1px solid #ff8c14;padding:7px 8px;margin:0 0 2px;background:#080808}
 #bleBox strong{display:block;color:#ffad49;font-size:11px;letter-spacing:.08em;margin-bottom:4px}
@@ -122,7 +122,7 @@ button,.ar,#gear,#pill,#dd b,.sc{touch-action:manipulation}
   <span class="pvsub">Bluetooth ใช้ Chrome / Edge ผ่าน HTTPS และเฟิร์มแวร์ ESP32 ต้องเป็นรุ่นที่เพิ่ม BLE แล้ว</span>
 </div>
 <div id="previewTag" hidden>PREVIEW · DEMO DATA</div>
-<script src="./ble-client.js"></script>
+<script src="./ble-client.js?v=2"></script>
 <script>
 let LG='th';try{LG=localStorage.lg2||'th'}catch(e){}
 const TD={'FUEL TUNE':'จูนไฟน้ำมัน','TUNE FILE':'จูนไฟล์','LIVE DATA':'ข้อมูลสด','DTC':'รหัสเสีย DTC','AFR MAP':'แผนที่ AFR','SETUP':'ตั้งค่า','DRAG':'ดราก','LIVE':'สด','SCAN':'สแกน','FOUND':'พบ','NONE':'ไม่พบ','OFF':'ปิด','ON':'เปิด','WAIT':'รอ','NO LINK':'ไม่มีสัญญาณ','CONNECT':'เชื่อมต่อ','DISCONNECT':'ตัดการเชื่อมต่อ','Connecting...':'กำลังเชื่อมต่อ...','SCAN ECU':'สแกน ECU','CHECK DTC':'ตรวจ DTC','FLASH':'แฟลช','OTA':'อัปเดต OTA','UPDATE':'อัปเดต','REPORT':'แจ้งปัญหา','FULLSCREEN':'เต็มจอ','Press CHECK DTC':'กดปุ่ม ตรวจ DTC','Reading...':'กำลังอ่าน...','No response':'ECU ไม่ตอบ','No DTC':'ไม่พบรหัสเสีย','RAW frame':'เฟรมดิบ','Clearing...':'กำลังล้าง...','Cleared (verified)':'ล้างแล้ว (ยืนยันแล้ว)','No reply':'ไม่มีการตอบกลับ','Clear command not set in code':'ยังไม่ได้ตั้งคำสั่งล้างในโค้ด','Sent but codes remain':'ส่งแล้วแต่รหัสยังอยู่','CLEAR DTC':'ล้าง DTC','RESET ECU':'รีเซ็ต ECU','STOP':'หยุด','SCAN TBL':'สแกนตาราง','TBL -':'ตาราง -','TBL +':'ตาราง +','Clear DTC?':'ล้างรหัสเสีย?','Reset ECU?':'รีเซ็ต ECU?','Clear map?':'ล้างแผนที่?','Remove logo?':'ลบโลโก้?','Loading...':'กำลังโหลด...','FOLLOW ON':'ติดตาม เปิด','FOLLOW OFF':'ติดตาม ปิด','RUN':'เดิน','WAITING FOR ECU':'รอ ECU','DISPLAY':'หน้าจอ','SHIFT':'ชิฟต์','GAUGE':'เกจ','COLOR':'สี','RGB CYCLE':'สีไล่ RGB','BRIGHTNESS':'ความสว่าง','PANEL INVERT':'กลับสีจอ','COLOUR ORDER':'ลำดับสี','SHIFT LIGHT':'ไฟเตือนชิฟต์','SHIFT RPM':'รอบชิฟต์','RPM MAX':'รอบสูงสุด','RPM BAR COLOR':'สีแถบรอบ','AUTO':'อัตโนมัติ','COOL WARN C':'เตือนความร้อน °C','RESET MIN / MAX':'ล้างค่าต่ำสุด/สูงสุด','RESET':'รีเซ็ต','SAVE':'บันทึก','SAVE AFR MAP: UNSAVED':'บันทึกแผนที่ AFR: ยังไม่บันทึก','SAVE AFR MAP: SAVED':'บันทึกแผนที่ AFR: บันทึกแล้ว','RPM START ALL':'รอบเริ่มต้น (ทุกหน้า)','DRAG TIMER':'จับเวลาดราก','PORTAL LINK':'ลิงก์พอร์ทัล','EDIT':'แก้ไข','BLUE':'น้ำเงิน','RED':'แดง','GREEN':'เขียว','CYAN':'ฟ้า','ORANGE':'ส้ม','YELLOW':'เหลือง','PINK':'ชมพู','PURPLE':'ม่วง','WHITE':'ขาว','MSX CELLS':'ช่อง MSX','LOGO 48x48':'โลโก้ 48x48','CHOOSE':'เลือกไฟล์','REMOVE':'ลบ','LOGO SET':'ตั้งโลโก้แล้ว','NO LOGO':'ไม่มีโลโก้','CONVERTING...':'กำลังแปลง...','UPLOADING...':'กำลังอัปโหลด...','CANCEL':'ยกเลิก','NO GPS FIX':'ไม่มีสัญญาณ GPS','WAIT - STOP CAR':'รอ - จอดรถให้นิ่ง','READY - GO!':'พร้อม - ออกตัว!','RUNNING':'กำลังวิ่ง','FINISH':'จบ','DRAG ON':'ดราก เปิด','DRAG OFF':'ดราก ปิด','CLR LAST':'ล้างล่าสุด','CLR BEST':'ล้างดีสุด','DRAG TIMER OFF':'ตัวจับเวลาดรากปิดอยู่','PRESS DRAG ON TO START':'กด “ดราก เปิด” เพื่อเริ่ม','DIST':'ระยะ','TIME s':'เวลา s','BEST s':'ดีสุด s','RAW':'ดิบ','VOLT':'โวลต์','(no frame)':'(ไม่มีเฟรม)'},TR=[[/^CELL (\d+) - TAP A VALUE$/,'ช่อง $1 - แตะเลือกค่า'],[/^CELL (\d+)$/,'ช่อง $1'],[/^TABLE (\S+) BYTE (\S+)$/,'ตาราง $1 ไบต์ $2'],[/^TABLE (\S+)$/,'ตาราง $1'],[/^(\d+) code\(s\)$/,'พบ $1 รหัส'],[/^SCAN TBL: running - found (\d+)$/,'สแกนตาราง: กำลังทำ - พบ $1'],[/^SCAN TBL: done - found (\d+)$/,'สแกนตาราง: เสร็จ - พบ $1'],[/^CLEAR (INJ|AFR|IGT)$/,'ล้าง $1'],[/^(\d+) rpm \/ TPS 0-90%$/,'$1 รอบ / TPS 0-90%'],[/^PAUSED(\s+)/,'หยุดชั่วคราว$1'],[/^FAILED/,'ล้มเหลว']],
@@ -143,7 +143,9 @@ function fs(){const d=document.documentElement;(d.requestFullscreen?d.requestFul
 let S=null,pg=0,A=null,last='',DR=0,BLE_ACTIVE=false,BLE_LAST=0;try{pg=Math.min(+(localStorage.pg2||0),NP-1)}catch(e){}
 const DEVICE_URL='http://192.168.4.1';
 const PREVIEW_MODE=(location.hostname!=='192.168.4.1');
-function openLive(path){location.href=DEVICE_URL+(path||'/')}
+function openLive(path){
+ if(path==='/flash'&&PREVIEW_MODE&&window.KtecBle){$('ctl').classList.remove('open');window.KtecBle.openFlash(bleReceive,bleUiStatus,()=>{location.href=DEVICE_URL+'/flash'});return}
+ location.href=DEVICE_URL+(path||'/')}
 function bleUiStatus(message,state){
  const el=$('bleStatus');if(el){el.textContent=message;el.className=state||''}
  if(state==='connected'){
