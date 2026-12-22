@@ -24,7 +24,7 @@ input[type=file]{width:100%;margin:.5em 0;color:#e6edf3}
 <h1>KTEC FLASH<span><a href="/tune">TUNE</a> &nbsp; <a href="/">&larr; GAUGE</a></span></h1>
 <div class=wrap>
 <div class=card id=cc><div class=chips id=chips></div></div>
-<div class=card><b id=bleStatus>BLUETOOTH NOT CONNECTED</b> <button onclick="ktecConnect()">CONNECT BLUETOOTH</button></div><div class=card id=cu><b>1. Upload .bin to gauge memory (no SD card needed)</b>
+<div class=card><b id=bleStatus>BLUETOOTH AUTO CONNECT ON UPLOAD</b> <span class=m>กดอัปโหลด ระบบจะค้นหาและเชื่อมต่อ Bluetooth ให้อัตโนมัติ</span></div><div class=card id=cu><b>1. Upload .bin to gauge memory (no SD card needed)</b>
 <input type=file id=fi onchange=pick()><div class=m id=pi>No file selected</div><button id=ub onclick=up()>UPLOAD</button> <button id=ub3 class=o onclick="upgo(1)">UPLOAD + FLASH</button> <button id=ub4 class=g onclick="upgo(0)">UPLOAD + SIM</button>
 <div class=bar><i id=ub2></i></div><div class=m id=um></div></div>
 <div class=card id=run style="display:none"><b id=rt>FLASH</b>
@@ -87,8 +87,8 @@ function upgo(real){
 function up(cb){
  var f=$('fi').files[0];if(!f){$('um').textContent='Choose a .bin file first';return}
  if(!/\.bin$/i.test(f.name)){$('um').textContent='Only .bin files';return}
- if(window.KtecBle&&KtecBle.isConnected){
-  upl=1;$('ub').disabled=true;$('ub2').style.width='0';$('um').textContent='Bluetooth: preparing file...';
+ if(window.KtecBle){
+  upl=1;$('ub').disabled=true;$('ub2').style.width='0';$('um').textContent='กำลังเชื่อมต่อ Bluetooth และยืนยันสิทธิ์อัตโนมัติ...';
   KtecBle.uploadFile(f,function(p,done,total){$('ub2').style.width=p+'%';$('um').textContent='Bluetooth upload '+p+'% ('+sz(done)+' / '+sz(total)+')'})
    .then(function(j){upl=0;$('ub2').style.width='100%';$('um').textContent='OK: '+j.name;$('fi').value='';pick();if(cb)A('/fl/scan',function(){cb(j.name)});else A('/fl/scan')})
    .catch(function(e){upl=0;$('um').textContent='BLE UPLOAD FAILED: '+(e.message||e);poll()});

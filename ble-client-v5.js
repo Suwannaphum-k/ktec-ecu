@@ -112,9 +112,22 @@
   async function command(cmd,payload=new Uint8Array()){
     const b=new Uint8Array(1+payload.length);b[0]=cmd;b.set(payload,1);await writePacket(b,true);
   }
+  // Must match BLE_FLASH_PIN in the ESP32-C3 firmware.
+  const DEFAULT_BLE_PIN='246810';
   let authPin=null;
+  async function ensureConnected(){
+    if(connected)return true;
+    if(!navigator.bluetooth)throw new Error('ใช้ Chrome หรือ Edge ผ่าน HTTPS เพื่อเชื่อมต่อ BLE');
+    if(dev){try{wanted=true;await open();return true}catch(e){}}
+    // requestDevice must be called from the user's upload/flash button gesture.
+    onStatus('กรุณาเลือก KTEC-GAUGE ในหน้าต่าง Bluetooth...','connecting');
+    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
+    dev.removeEventListener('gattserverdisconnected',lost);
+    dev.addEventListener('gattserverdisconnected',lost);
+    wanted=true;await open();return true;
+  }
   async function authenticate(pin){
-    if(!pin){pin=prompt('กรอกรหัส PIN สำหรับอัปโหลด/อัดไฟล์ BLE');if(pin===null)throw new Error('ยกเลิกการยืนยัน')}
+    if(!pin)pin=DEFAULT_BLE_PIN;
     await command(1,enc.encode(String(pin)));
     const a=await waitFrame('auth',8000);
     if(!a.ok)throw new Error(a.msg||'PIN ไม่ถูกต้อง');
@@ -122,7 +135,7 @@
   }
   function cleanName(n){return String(n||'ktec.bin').replace(/^.*[\\/]/,'').replace(/[^A-Za-z0-9._-]/g,'_').slice(0,63)||'ktec.bin'}
   async function uploadFile(file,onProgress){
-    if(!connected)throw new Error('ไม่ได้เชื่อมต่อ Bluetooth');
+    await ensureConnected();
     if(!/\.bin$/i.test(file.name))throw new Error('รองรับเฉพาะไฟล์ .bin');
     if(!authPin)await authenticate();
     const data=new Uint8Array(await file.arrayBuffer()),name=cleanName(file.name),crc=crc32(data);
@@ -156,22 +169,20 @@
     authPin=authPin;return {ok:true,name:result.msg||name,size:data.length,crc};
   }
   async function flashFile(name,real=false){
-    if(!authPin)await authenticate();
+    await ensureConnected();if(!authPin)await authenticate();
     const n=enc.encode(cleanName(name)),prefix=real?enc.encode('FLASH'):new Uint8Array();
     const p=new Uint8Array(1+prefix.length+n.length);p[0]=real?1:0;p.set(prefix,1);p.set(n,1+prefix.length);
     const w=waitFrame('msg',10000);await command(6,p);const r=await w;
     if(!r.ok)throw new Error(r.msg||'สั่งอัดไฟล์ไม่สำเร็จ');return r;
   }
-  async function stopFlash(){if(!authPin)await authenticate();const w=waitFrame('msg',8000);await command(7);return await w}
-  async function deleteFile(name){if(!authPin)await authenticate();const w=waitFrame('msg',10000);await command(10,enc.encode(cleanName(name)));return await w}
-  async function scanFiles(){if(!authPin)await authenticate();await command(2);return await waitFrame('state',12000)}
+  async function stopFlash(){await ensureConnected();if(!authPin)await authenticate();const w=waitFrame('msg',8000);await command(7);return await w}
+  async function deleteFile(name){await ensureConnected();if(!authPin)await authenticate();const w=waitFrame('msg',10000);await command(10,enc.encode(cleanName(name)));return await w}
+  async function scanFiles(){await ensureConnected();if(!authPin)await authenticate();await command(2);return await waitFrame('state',12000)}
   async function connect(eventCb,statusCb){
     if(eventCb)ble.onSnapshot=eventCb;if(statusCb)onStatus=statusCb;
-    if(!navigator.bluetooth)throw new Error('ใช้ Chrome หรือ Edge ผ่าน HTTPS เพื่อเชื่อมต่อ BLE');
+    if(connected)return true;
     onStatus('กำลังค้นหา KTEC-GAUGE...','connecting');
-    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
-    dev.addEventListener('gattserverdisconnected',lost);
-    wanted=true;await open();
+    await ensureConnected();
   }
   async function open(){
     const gatt=await dev.gatt.connect(),svc=await gatt.getPrimaryService(SVC);
@@ -191,7 +202,7 @@
     get isConnected(){return connected},
     connect,disconnect(){wanted=false;connected=false;if(dev&&dev.gatt.connected)dev.gatt.disconnect();onStatus('ตัดการเชื่อมต่อแล้ว','disconnected')},
     fetch:bleFetch,addEventListener(n,fn){if(!listeners.has(n))listeners.set(n,[]);listeners.get(n).push(fn)},
-    uploadFile,flashFile,stopFlash,deleteFile,scanFiles,authenticate
+    uploadFile,flashFile,stopFlash,deleteFile,scanFiles,authenticate,ensureConnected
   };
   window.KtecBle=ble;
   window.ktecConnect=async function(){
