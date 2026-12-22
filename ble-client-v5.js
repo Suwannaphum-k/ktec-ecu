@@ -8,7 +8,9 @@
   const RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
   const enc=new TextEncoder(), dec=new TextDecoder();
-  let dev=null,rx=null,tx=null,connected=false,wanted=false;
+  let dev=null,rx=null,tx=null,connected=false,wanted=false,rememberedDevices=[];
+  // Preload devices already authorized by the user so later uploads can reconnect silently.
+  try{if(navigator.bluetooth&&navigator.bluetooth.getDevices){navigator.bluetooth.getDevices().then(ds=>{rememberedDevices=ds||[];}).catch(()=>{});}}catch(e){}
   let onStatus=()=>{}, chain=Promise.resolve(),nextId=0,pending=null;
   const parts={}; let rawBytes=[];
   const listeners=new Map(), frameWaiters=[], frameCache=new Map();
@@ -118,8 +120,9 @@
   async function ensureConnected(){
     if(connected)return true;
     if(!navigator.bluetooth)throw new Error('ใช้ Chrome หรือ Edge ผ่าน HTTPS เพื่อเชื่อมต่อ BLE');
-    if(dev){try{wanted=true;await open();return true}catch(e){}}
-    // requestDevice must be called from the user's upload/flash button gesture.
+    if(!dev&&rememberedDevices.length)dev=rememberedDevices.find(d=>d.gatt)||null;
+    if(dev){try{wanted=true;await open();return true}catch(e){dev=null}}
+    // Must be invoked synchronously from the upload button gesture on first-time pairing.
     onStatus('กรุณาเลือก KTEC-GAUGE ในหน้าต่าง Bluetooth...','connecting');
     dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
     dev.removeEventListener('gattserverdisconnected',lost);

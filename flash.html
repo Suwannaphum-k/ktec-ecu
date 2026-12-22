@@ -79,11 +79,17 @@ function upgo(real){
  var f=$('fi').files[0];if(!f){$('um').textContent='Choose a .bin file first';return}
  if(!/\.bin$/i.test(f.name)){$('um').textContent='Only .bin files';return}
  if(S.busy){$('um').textContent='BUSY: FLASH IN PROGRESS';return}
- if(real){
-  if(S.block){$('um').textContent='REAL BLOCKED: '+S.block;return}
-  if(!confirm('UPLOAD + REAL FLASH: '+f.name+'\nDo NOT turn off ignition / disconnect power during flashing.\nContinue?'))return;
-  var t=prompt('Type FLASH to confirm');if(t!=='FLASH'){$('um').textContent='CANCELLED';return}}
- up(function(nm){A('/fl/go?f='+encodeURIComponent(nm)+(real?'&m=real&c=FLASH':'&m=sim'))})}
+ if(real&&S.block){$('um').textContent='REAL BLOCKED: '+S.block;return}
+ // Start BLE pairing immediately inside this click gesture, before confirm()/prompt().
+ var ready=window.KtecBle?KtecBle.ensureConnected():Promise.resolve(true);
+ $('um').textContent='กำลังเชื่อมต่อ Bluetooth...';
+ ready.then(function(){
+  if(real){
+   if(!confirm('UPLOAD + REAL FLASH: '+f.name+'\nDo NOT turn off ignition / disconnect power during flashing.\nContinue?'))return;
+   var t=prompt('Type FLASH to confirm');if(t!=='FLASH'){$('um').textContent='CANCELLED';return}}
+  up(function(nm){A('/fl/go?f='+encodeURIComponent(nm)+(real?'&m=real&c=FLASH':'&m=sim'))});
+ }).catch(function(e){$('um').textContent='BLE CONNECT FAILED: '+(e.message||e)});
+}
 function up(cb){
  var f=$('fi').files[0];if(!f){$('um').textContent='Choose a .bin file first';return}
  if(!/\.bin$/i.test(f.name)){$('um').textContent='Only .bin files';return}
