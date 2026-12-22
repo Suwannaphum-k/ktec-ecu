@@ -122,6 +122,9 @@
     if(path.startsWith('/fl/')&&(uploading||(lastState&&lastState.busy))){
       const t=JSON.stringify(lastState||{});return Promise.resolve(new Response(t,{status:200}));
     }
+    if(/[?&]n=(dtcclr|ecurst)\b/.test(path)&&!authPin){
+      return authenticate().then(()=>bleFetch(path,opt)).catch(e=>{alert(e.message);throw e});
+    }
     const run=chain.then(()=>exchange(opt.method||'GET',path,opt.body));
     chain=run.catch(()=>{});return run;
   }
