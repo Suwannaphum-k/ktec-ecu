@@ -50,7 +50,7 @@ td.lw{box-shadow:inset 0 0 0 1px rgba(255,209,102,.75)}td.lv{outline:3px solid #
 .sm{padding:.3em .7em;font-size:.92em}
 
 :root{--a:#ff8c14}h1,h3{font-style:italic;font-weight:700}button,.bt{font-style:italic}h1{border-bottom-color:#3a3a40}</style></head><body><div style="padding:8px;background:#111;color:#fff"> <b id=bleStatus>BLUETOOTH NOT CONNECTED</b> <button onclick="ktecConnect()">CONNECT BLUETOOTH</button> <small>Live telemetry uses BLE; binary file editing transfers still require Wi-Fi.</small></div><script src="ble-client-v5.js"></script>
-<h1>KTEC TUNE<span><a href="/flash">FLASH</a> &nbsp; <a href="/">&larr; GAUGE</a></span></h1>
+<h1>KTEC TUNE<span><a href="flash.html">FLASH</a> &nbsp; <a href="./">&larr; GAUGE</a></span></h1>
 
 <div class=card><b>1. FILES &middot; เลือกไฟล์ .bin และ .xdf (เลือกพร้อมกันได้)</b>
 <div class=row><select id=fs style="flex:1;min-width:150px"></select><button onclick=ld()>LOAD FROM GAUGE</button><button class=g onclick=rs()>RESCAN</button></div>
@@ -152,7 +152,7 @@ td.lw{box-shadow:inset 0 0 0 1px rgba(255,209,102,.75)}td.lv{outline:3px solid #
 <div class=row><input id=sn placeholder="name_tuned.bin" style="flex:1;min-width:150px"></div>
 <label class=m><input type=checkbox id=fx checked> FIX CHECKSUM ก่อนบันทึก (Shindengen 256/384 KB)  &middot; ตอนอัดลงกล่องเกจจะแก้เช็กซัมให้อีกรอบอยู่แล้ว</label>
 <div class=row><button onclick=dl()>DOWNLOAD .bin</button><button class=o onclick=upl()>SAVE TO GAUGE</button><button class=g onclick="if(D&&!confirm('Discard all edits?'))return;rv()">REVERT ALL</button></div>
-<div class=bar><i id=ub></i></div><div class=m id=um>เก็บไฟล์ต้นฉบับไว้สำรองเสมอ  อัดไฟล์ที่จูนแล้วได้ที่หน้า <a href="/flash">FLASH</a> (ลอง SIM ก่อน)</div></div>
+<div class=bar><i id=ub></i></div><div class=m id=um>เก็บไฟล์ต้นฉบับไว้สำรองเสมอ  อัดไฟล์ที่จูนแล้วได้ที่หน้า <a href="flash.html">FLASH</a> (ลอง SIM ก่อน)</div></div>
 
 <script>
 var TCAL=null,D=null,O=null,MP=[],CUR=-1,SEL={},UN=[],RD=[],HA=0,HS=-1,ED=-1,FN='',BS=0,XN='',XC=0,AN=-1,CU=-1,DM=0,SC=0,GM=0,AFRD=null,ATL=null,CB=null,OP={},TL=[],CE=[],DR=0,LT=0,LI=-1,AZ=-0.7,EL=0.75,LV={on:1,t:0,tm:0,fx:0,p:[],k:'',mk:null,tx:0,ty:0,dx:0,dy:0,pf:null,li:-1,vis:{},tr:1,raf:0},HT=0,HK='';
@@ -679,7 +679,7 @@ function upl(){if(!D){ms('Load a file first','warn');return}var n=sname(),fd=new
  x.upload.onprogress=function(e){if(e.lengthComputable)$('ub').style.width=Math.round(e.loaded*100/e.total)+'%'};
  x.upload.onload=function(){$('ub').style.width='100%';$('um').textContent='Sent - saving, please wait...'};x.timeout=180000;
  x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){j={ok:false,msg:'BAD RESPONSE'}}
-  $('um').innerHTML=(j.ok?'OK: ':'FAILED: ')+E(j.msg)+(j.ok?' &middot; <a href="/flash">ไปหน้า FLASH</a>':'');if(j.ok)rs()};
+  $('um').innerHTML=(j.ok?'OK: ':'FAILED: ')+E(j.msg)+(j.ok?' &middot; <a href="flash.html">ไปหน้า FLASH</a>':'');if(j.ok)rs()};
  x.onerror=function(){$('um').textContent='UPLOAD ERROR (connection lost)'};x.ontimeout=function(){$('um').textContent='TIMEOUT'};x.open('POST','/up');x.send(fd)}
 window.onbeforeunload=function(){if(D&&ch().length)return'unsaved'};
 window.addEventListener('resize',function(){if(GM)gp();zrf()});

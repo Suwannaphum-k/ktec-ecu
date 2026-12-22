@@ -12,7 +12,7 @@
   // Preload devices already authorized by the user so later uploads can reconnect silently.
   try{if(navigator.bluetooth&&navigator.bluetooth.getDevices){navigator.bluetooth.getDevices().then(ds=>{rememberedDevices=ds||[];}).catch(()=>{});}}catch(e){}
   let onStatus=()=>{}, chain=Promise.resolve(),nextId=0,pending=null;
-  const parts={}; let rawBytes=[];
+  const parts={}; let rawBytes=[],lastState=null,uploading=false;
   const listeners=new Map(), frameWaiters=[], frameCache=new Map();
   const emit=(name,data)=> {
     const ev={type:name,data,target:ble};
@@ -21,6 +21,7 @@
   };
   function frame(obj) {
     if(!obj||!obj.fr)return;
+    if(obj.fr==='state')lastState=obj.d;
     for(let i=frameWaiters.length-1;i>=0;i--){
       const w=frameWaiters[i];
       if(w.types.includes(obj.fr)){frameWaiters.splice(i,1);clearTimeout(w.timer);w.resolve(obj);return;}
@@ -38,17 +39,16 @@
     });
   }
   function parseRaw(bytes){
-    for(const b of bytes){
-      if(b===10){const s=rawLine.trim();rawLine='';if(!s)continue;try{frame(JSON.parse(s))}catch(e){}}
-      else if(b!==13 && rawLine.length<4096)rawLine+=String.fromCharCode(b);
-      else if(rawLine.length>=4096)rawLine='';
+    for(const c of bytes){
+      if(c===10){const t=dec.decode(new Uint8Array(rawBytes));rawBytes=[];try{frame(JSON.parse(t))}catch(e){}}
+      else if(rawBytes.length<8192)rawBytes.push(c);else rawBytes=[];
     }
   }
   function receive(e){
     const v=e.target.value,p=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
     if(!p.length)return;
-    // File-transfer control frames are newline-delimited JSON, not tunnel packets.
-    if(rawBytes.length || p[0]===123){parseRaw(p);return;}
+    // binary tunnel packets start with 2 or 3; everything else is JSON text (the newline arrives alone)
+    if(p[0]!==2&&p[0]!==3){parseRaw(p);return;}
     if(p.length<4)return;
     const [kind,id,seq,flags]=p;
     if(kind!==2&&kind!==3){parseRaw(p);return;}
@@ -102,6 +102,9 @@
     });
   }
   function bleFetch(path,opt={}){
+    if(path.startsWith('/fl/')&&(uploading||(lastState&&lastState.busy))){
+      const t=JSON.stringify(lastState||{});return Promise.resolve(new Response(t,{status:200}));
+    }
     const run=chain.then(()=>exchange(opt.method||'GET',path,opt.body));
     chain=run.catch(()=>{});return run;
   }
@@ -112,10 +115,9 @@
     return (c^0xffffffff)>>>0;
   }
   async function command(cmd,payload=new Uint8Array()){
-    const b=new Uint8Array(1+payload.length);b[0]=cmd;b.set(payload,1);await writePacket(b,true);
+    const b=new Uint8Array(1+payload.length);b[0]=cmd;b.set(payload,1);if(cmd!==4)frameCache.clear();await writePacket(b,true);
   }
   // Must match BLE_FLASH_PIN in the ESP32-C3 firmware.
-  const DEFAULT_BLE_PIN='246810';
   let authPin=null;
   async function ensureConnected(){
     if(connected)return true;
@@ -123,14 +125,15 @@
     if(!dev&&rememberedDevices.length)dev=rememberedDevices.find(d=>d.gatt)||null;
     if(dev){try{wanted=true;await open();return true}catch(e){dev=null}}
     // Must be invoked synchronously from the upload button gesture on first-time pairing.
-    onStatus('กรุณาเลือก KTEC-GAUGE ในหน้าต่าง Bluetooth...','connecting');
-    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});
+    onStatus('กรุณาเลือก AlexMapX-Module ในหน้าต่าง Bluetooth...','connecting');
+    dev=await navigator.bluetooth.requestDevice({filters:[{name:'AlexMapX-Module'},{services:[SVC]}],optionalServices:[SVC]});
     dev.removeEventListener('gattserverdisconnected',lost);
     dev.addEventListener('gattserverdisconnected',lost);
     wanted=true;await open();return true;
   }
   async function authenticate(pin){
-    if(!pin)pin=DEFAULT_BLE_PIN;
+    if(!pin)pin=prompt('ใส่ PIN ของเกจ');
+    if(!pin)throw new Error('ยกเลิกการใส่ PIN');
     await command(1,enc.encode(String(pin)));
     const a=await waitFrame('auth',8000);
     if(!a.ok)throw new Error(a.msg||'PIN ไม่ถูกต้อง');
@@ -138,6 +141,11 @@
   }
   function cleanName(n){return String(n||'ktec.bin').replace(/^.*[\\/]/,'').replace(/[^A-Za-z0-9._-]/g,'_').slice(0,63)||'ktec.bin'}
   async function uploadFile(file,onProgress){
+    if(uploading)throw new Error('กำลังอัปโหลดอยู่');
+    uploading=true;
+    try{return await doUpload(file,onProgress)}catch(e){command(9).catch(()=>{});throw e}finally{uploading=false}
+  }
+  async function doUpload(file,onProgress){
     await ensureConnected();
     if(!/\.bin$/i.test(file.name))throw new Error('รองรับเฉพาะไฟล์ .bin');
     if(!authPin)await authenticate();
@@ -184,17 +192,17 @@
   async function connect(eventCb,statusCb){
     if(eventCb)ble.onSnapshot=eventCb;if(statusCb)onStatus=statusCb;
     if(connected)return true;
-    onStatus('กำลังค้นหา KTEC-GAUGE...','connecting');
+    onStatus('กำลังค้นหา AlexMapX-Module...','connecting');
     await ensureConnected();
   }
   async function open(){
     const gatt=await dev.gatt.connect(),svc=await gatt.getPrimaryService(SVC);
     tx=await svc.getCharacteristic(TX);rx=await svc.getCharacteristic(RX);
     tx.addEventListener('characteristicvaluechanged',receive);await tx.startNotifications();
-    connected=true;onStatus('เชื่อมต่อ Bluetooth แล้ว · '+(dev.name||'KTEC-GAUGE'),'connected');
+    connected=true;onStatus('เชื่อมต่อ Bluetooth แล้ว · '+(dev.name||'AlexMapX-Module'),'connected');
   }
   async function lost(){
-    connected=false;rx=null;tx=null;authPin=null;if(pending)pending.fail(new Error('Bluetooth หลุด'));
+    connected=false;rx=null;tx=null;authPin=null;lastState=null;rawBytes=[];if(pending)pending.fail(new Error('Bluetooth หลุด'));
     frameWaiters.splice(0).forEach(w=>{clearTimeout(w.timer);w.reject(new Error('Bluetooth หลุด'))});
     onStatus('Bluetooth หลุด','disconnected');
     for(let i=1;wanted&&i<=5;i++){onStatus('กำลังเชื่อมต่อใหม่ '+i+'/5','connecting');await new Promise(r=>setTimeout(r,1200));try{await open();return}catch(e){}}
@@ -237,19 +245,41 @@
     if(method==='GET'&&(['/s','/afr','/lv','/fl/s','/fl/scan','/ecu','/ecu/read','/lib/list'].includes(u.pathname)||u.pathname==='/c'||u.pathname==='/lib/get')){
       return bleFetch(path,{method}).then(async r=>new Response(await r.text(),{status:r.status,headers:{'Content-Type':'application/json'}}));
     }
+    if(u.pathname==='/tune/get')return Promise.resolve(new Response('ดึงไฟล์จากเกจผ่านบลูทูธไม่ได้ ให้เลือกไฟล์จากเครื่อง',{status:404}));
     return nativeFetch(input,init);
   };
+
+  // tune.html saves with XHR POST /up: send it over BLE instead.
+  const xo=XMLHttpRequest.prototype.open,xs=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open=function(m,url,...r){this._ktec=url;return xo.call(this,m,url,...r)};
+  XMLHttpRequest.prototype.send=function(body){
+    if(!connected||this._ktec!=='/up')return xs.call(this,body);
+    const file=body.get('f'),done=o=>{
+      Object.defineProperty(this,'responseText',{configurable:true,value:JSON.stringify(o)});
+      if(this.upload.onload)this.upload.onload({});if(this.onload)this.onload({})};
+    uploadFile(file,(p,l,t)=>{if(this.upload.onprogress)this.upload.onprogress({lengthComputable:true,loaded:l,total:t})})
+      .then(j=>done({ok:true,name:j.name,msg:j.name}),e=>done({ok:false,msg:e.message}));
+  };
+
+  // Pages without their own connect button (flash.html) get one.
+  addEventListener('DOMContentLoaded',()=>{
+    if(document.querySelector('[onclick*="ktecConnect"]'))return;
+    const b=document.createElement('button');b.textContent='CONNECT BLUETOOTH';
+    b.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;padding:10px;background:#132248;color:#fff;border:1px solid #89a';
+    b.onclick=()=>window.ktecConnect();document.body.appendChild(b);
+  });
 
   // Replace the dashboard's Wi-Fi EventSource with BLE notifications.
   const NativeES=window.EventSource;
   if(NativeES)window.EventSource=function(url){
     if(!connected)return new NativeES(url);
+    const mine=[];
     const obj={onmessage:null,onopen:null,onerror:null,readyState:1,closed:false,
-      addEventListener(type,fn){ble.addEventListener(type,fn)},
-      removeEventListener(){},close(){this.closed=true;this.readyState=2}};
+      addEventListener(type,fn){ble.addEventListener(type,fn);mine.push([type,fn])},
+      removeEventListener(){},close(){mine.forEach(([t,f])=>{const a=listeners.get(t)||[],i=a.indexOf(f);if(i>=0)a.splice(i,1)});this.closed=true;this.readyState=2}};
     const full=e=>{if(obj.onmessage)obj.onmessage({data:e.data,type:'message'})};
     const state=e=>{if(obj.onmessage)obj.onmessage({data:e.data,type:'message'})};
-    ble.addEventListener('s',full);ble.addEventListener('snapshot',state);
+    obj.addEventListener('s',full);obj.addEventListener('snapshot',state);
     setTimeout(()=>{if(obj.onopen)obj.onopen({})},0);return obj;
   };
 })();
