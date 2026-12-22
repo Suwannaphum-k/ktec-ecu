@@ -29,7 +29,7 @@
   // Preload devices already authorized by the user so later uploads can reconnect silently.
   try{if(navigator.bluetooth&&navigator.bluetooth.getDevices){navigator.bluetooth.getDevices().then(ds=>{rememberedDevices=ds||[];}).catch(()=>{});}}catch(e){}
   let onStatus=()=>{}, chain=Promise.resolve(),nextId=0,pending=null;
-  const parts={}; let rawBytes=[],lastState=null,uploading=false;
+  const parts={}; let rawBytes=[],lastState=null,uploading=false,ack={off:0,nak:false};
   const listeners=new Map(), frameWaiters=[], frameCache=new Map();
   const emit=(name,data)=> {
     const ev={type:name,data,target:ble};
@@ -39,6 +39,7 @@
   function frame(obj) {
     if(!obj||!obj.fr)return;
     if(obj.fr==='state')lastState=obj.d;
+    if(obj.fr==='ack'){ack.off=Number(obj.off)||0;if(obj.nak)ack.nak=true;return;}
     for(let i=frameWaiters.length-1;i>=0;i--){
       const w=frameWaiters[i];
       if(w.types.includes(obj.fr)){frameWaiters.splice(i,1);clearTimeout(w.timer);w.resolve(obj);return;}
@@ -175,25 +176,21 @@
     const readyP=waitFrame('begin',15000);await command(3,begin);
     const ready=await readyP;if(!ready.ok)throw new Error(ready.msg||'เริ่มอัปโหลดไม่สำเร็จ');
     const chunk=Math.max(1,Math.min(239,Number(ready.chunk)||15));
-    let off=0,ackOff=0;
-    while(off<data.length){
-      const end=Math.min(off+chunk,data.length),willAck=(end-ackOff>=1536||end===data.length);
-      const ackP=willAck?waitFrame('ack',15000):null;
-      const payload=new Uint8Array(4+end-off);
-      payload.set(u32(off));payload.set(data.subarray(off,end),4);
-      await writePacket(new Uint8Array([4,...payload]),false);
-      off=end;
-      if(willAck){
-        const a=await ackP;
-        if(a.nak||Number(a.off)<off){
-          const want=Number(a.off)||0;
-          if(want>data.length)throw new Error('ตำแหน่ง ACK ผิดพลาด');
-          off=want;ackOff=want;continue;
-        }
-        ackOff=Number(a.off)||off;
-        if(onProgress)onProgress(Math.round(ackOff*100/data.length),ackOff,data.length);
+    // keep up to 3 KB in flight (gauge buffer is 8 KB) instead of stopping at every ACK
+    ack={off:0,nak:false};
+    let off=0,seen=0,t=Date.now(),stall=0;
+    while(ack.off<data.length){
+      if(!connected)throw new Error('Bluetooth หลุด');
+      if(ack.nak){ack.nak=false;off=ack.off;await new Promise(r=>setTimeout(r,100))}
+      if(ack.off!==seen){seen=ack.off;t=Date.now();stall=0;if(onProgress)onProgress(Math.round(seen*100/data.length),seen,data.length)}
+      if(off<data.length&&off-ack.off<3072){
+        const end=Math.min(off+chunk,data.length),pk=new Uint8Array(5+end-off);
+        pk[0]=4;pk.set(u32(off),1);pk.set(data.subarray(off,end),5);
+        await writePacket(pk,false);off=end;
+      }else{
+        await new Promise(r=>setTimeout(r,8));
+        if(Date.now()-t>3000){if(++stall>5)throw new Error('อัปโหลดค้าง ลองใหม่');off=ack.off;t=Date.now()}
       }
-      await new Promise(r=>setTimeout(r,3));
     }
     const endP=waitFrame('end',20000);await command(5);
     const result=await endP;if(!result.ok)throw new Error(result.msg||'บันทึกไฟล์ไม่สำเร็จ');
