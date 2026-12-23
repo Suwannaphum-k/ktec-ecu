@@ -74,11 +74,15 @@
     if(flags&1){
       if(body.length<4)return;
       const len=new DataView(body.buffer,body.byteOffset,4).getUint32(0,true);
-      if(!len||len>100000)return;
+      if(!len||len>100000){if(kind===2&&pending&&pending.id===id)pending.fail(new Error('คำตอบใหญ่เกิน ('+len+' B)'));return;}
       m=parts[kind]={id,seq:0,len,got:0,buf:new Uint8Array(len)};
       body=body.slice(4);
     }
-    if(!m||m.id!==id||m.seq!==seq||m.got+body.length>m.len){delete parts[kind];return;}
+    if(!m||m.id!==id||m.seq!==seq||m.got+body.length>m.len){
+      delete parts[kind];
+      if(kind===2&&pending&&pending.id===id)pending.fail(new Error('แพ็กเก็ตหาย (ได้ '+(m&&m.id===id?m.got+'/'+m.len:'0')+' B)'));
+      return;
+    }
     m.buf.set(body,m.got);m.got+=body.length;m.seq=(m.seq+1)&255;
     if(kind===2&&pending&&pending.id===id)pending.touch();
     if(!(flags&2))return;
@@ -111,8 +115,9 @@
       const id=nextId=(nextId+1)&255;
       const head=enc.encode(method+' '+path+'\n'),msg=new Uint8Array(head.length+(body?body.length:0));
       msg.set(head);if(body)msg.set(body,head.length);
+      const wait=path==='/afr'?25000:10000;
       const end=()=>{clearTimeout(timer);if(pending&&pending.id===id)pending=null};
-      let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{end();reject(new Error('ESP32 ไม่ตอบ'))},10000)};arm();
+      let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{end();const m=parts[2],got=m&&m.id===id?m.got+'/'+m.len+' B':'ไม่มีข้อมูลกลับมาเลย';reject(new Error('ESP32 ไม่ตอบ '+path+' ('+got+')'))},wait)};arm();
       pending={id,touch:arm,done(buf){end();if(buf.length<2)return reject(new Error('คำตอบ BLE เสีย'));
         const status=buf[0]|(buf[1]<<8),data=buf.slice(2);
         resolve({ok:status>=200&&status<300,status,text:async()=>dec.decode(data),json:async()=>JSON.parse(dec.decode(data)),arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)});
@@ -126,7 +131,8 @@
   function afrLoad(){
     if(afrJob)return afrJob;
     const g=gen,get=()=>queued('/afr',{}).then(async r=>{const t=await r.text();if(!r.ok)throw new Error('AFR '+r.status);JSON.parse(t);return t});
-    const job=get().catch(get).then(t=>{if(g===gen){afrText=t;afrAt=Date.now()}return t}).finally(()=>{if(afrJob===job)afrJob=null});
+    const again=()=>new Promise(r=>setTimeout(r,800)).then(get);
+    const job=get().catch(again).catch(again).then(t=>{if(g===gen){afrText=t;afrAt=Date.now()}return t}).finally(()=>{if(afrJob===job)afrJob=null});
     return afrJob=job;
   }
   function afrFetch(){
