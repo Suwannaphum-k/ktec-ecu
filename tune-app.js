@@ -23,7 +23,7 @@ const tools=[...document.querySelectorAll('.card')].filter(c=>!wrap.contains(c))
 const lib=document.createElement('div');lib.id='kLib';
 lib.innerHTML=`<input type=search placeholder="ค้นหารุ่น เช่น wave 125, dream, K2F">
 <div class=kbar><button id=kAdd>+ เพิ่มไฟล์ BIN / XDF</button><button id=kOnly>มี XDF</button></div>
-<input type=file id=kPick multiple accept=".bin,.xdf,.xml" hidden><div id=kList></div>`;
+<input type=file id=kPick multiple hidden><div id=kList></div>`;
 wrap.parentNode.insertBefore(lib,tools[0]||wrap);
 document.body.insertAdjacentHTML('beforeend','<nav id=kNav><button data-s=lib>คลังรุ่น</button><button data-s=table>ตาราง</button><button data-s=tools>เครื่องมือ</button></nav>');
 function show(s){
@@ -72,6 +72,35 @@ $('kPick').onchange=async e=>{for(const f of e.target.files){const data=await f.
 $('kOnly').onclick=()=>{only=!only;$('kOnly').style.color=only?'#35e06a':'';draw()};
 lib.querySelector('[type=search]').oninput=draw;
 show('lib');
+$('lf').removeAttribute('accept'); // iOS greys out .xdf when a type filter is set
 const open=indexedDB.open('ktec-lib',1);open.onupgradeneeded=()=>open.result.createObjectStore('f',{keyPath:'name'});
 req(open).then(d=>{db=d;reload()}).catch(()=>{$('kList').textContent='เบราว์เซอร์นี้เก็บคลังไฟล์ไม่ได้ ใช้แท็บเครื่องมือเพื่อเลือกไฟล์'});
+})();
+
+/* KTEC focus view: table only, with a side rail that drives the existing edit buttons */
+(()=>{
+const $=i=>document.getElementById(i),gr=$('gr');if(!gr)return;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#kFocus{display:none}
+body.kt-table #kFocus{display:block;position:fixed;right:8px;bottom:86px;z-index:60}
+#kFocus button{margin:0}
+body.kt-full #kNav,body.kt-full #kFocus>button{display:none}
+body.kt-full #gr{position:fixed;left:0;top:0;right:92px;bottom:0;max-height:none!important;z-index:70;background:#08090c}
+#kRail{display:none;position:fixed;right:0;top:0;bottom:0;width:92px;z-index:71;background:#14100a;border-left:2px solid #ff8c14;padding:6px;box-sizing:border-box;overflow:auto;text-align:center;color:#ffb866;font-size:12px}
+body.kt-full #kRail{display:block}
+#kRail button{width:100%;margin:3px 0!important;padding:9px 0;letter-spacing:0;font-size:13px}
+#kRail input{width:100%}</style>`);
+document.body.insertAdjacentHTML('beforeend',`<div id=kFocus><button style="background:#ff8c14;color:#000;padding:12px 16px">เต็มจอ</button></div>
+<div id=kRail><button data-x=close>ออก</button><div id=kInfo></div>ขนาด<input id=kZoom type=range min=7 max=22 step=0.5 value=12>
+<button data-b="+">+</button><button data-b="−">−</button><button data-b="SELECT ALL">ทั้งหมด</button><button data-b="CLEAR SEL">ยกเลิก</button>
+<button data-b="UNDO">ย้อน</button><button data-b="REDO">ทำซ้ำ</button><button data-b="COPY">คัดลอก</button><button data-b="PASTE">วาง</button></div>`);
+const size=()=>{const px=$('kZoom').value+'px';gr.querySelectorAll('table,td,th').forEach(e=>{e.style.fontSize=px});};
+const info=()=>{const r=gr.querySelectorAll('tr'),c=r[0]?r[0].children.length:0;$('kInfo').textContent=c?(r.length-1)+'×'+(c-1):''};
+const set=on=>{document.body.classList.toggle('kt-full',on);if(on){info();size()}else gr.querySelectorAll('table,td,th').forEach(e=>e.style.fontSize='')};
+$('kFocus').firstChild.onclick=()=>set(true);
+$('kZoom').oninput=size;
+new MutationObserver(()=>{if(document.body.classList.contains('kt-full')){info();size()}}).observe(gr,{childList:true,subtree:true});
+$('kRail').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return set(false);
+  const t=[...$('wrap').querySelectorAll('button')].find(x=>x.textContent.trim()===b.dataset.b);if(t)t.click()};
+document.querySelectorAll('#kNav button').forEach(n=>n.addEventListener('click',()=>set(false)));
 })();
