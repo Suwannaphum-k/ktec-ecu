@@ -119,7 +119,28 @@
       tunnelSend(id,msg).catch(e=>{if(pending&&pending.id===id)pending.fail(e)});
     });
   }
+  // /afr is large: one request at a time, cached; the live cursor comes from the fast 'f' frames.
+  let afrText=null,afrAt=0,afrJob=null,cur=null,gen=0;
+  listeners.set('f',[e=>{try{const f=JSON.parse(e.data);cur={lr:f.lr,lc:f.lc}}catch(x){}}]);
+  function afrLoad(){
+    if(afrJob)return afrJob;
+    const g=gen,get=()=>queued('/afr',{}).then(async r=>{const t=await r.text();if(!r.ok)throw new Error('AFR '+r.status);JSON.parse(t);return t});
+    const job=get().catch(get).then(t=>{if(g===gen){afrText=t;afrAt=Date.now()}return t}).finally(()=>{if(afrJob===job)afrJob=null});
+    return afrJob=job;
+  }
+  function afrFetch(){
+    const out=t=>{const o=JSON.parse(t);if(cur&&cur.lr!==undefined)Object.assign(o,cur);return new Response(JSON.stringify(o),{status:200})};
+    if(!afrText)return afrLoad().then(out);
+    if(Date.now()-afrAt>6000)afrLoad().catch(()=>{});
+    return Promise.resolve(out(afrText));
+  }
   function bleFetch(path,opt={}){
+    if(path==='/afr')return afrFetch();
+    // a command may change the table: drop the cached copy
+    if(path.startsWith('/c?')){gen++;afrText=null;afrJob=null;return queued(path,opt).finally(()=>{gen++;afrText=null;afrJob=null})}
+    return queued(path,opt);
+  }
+  function queued(path,opt={}){
     if(path.startsWith('/fl/')&&(uploading||(lastState&&lastState.busy))){
       const t=JSON.stringify(lastState||{});return Promise.resolve(new Response(t,{status:200}));
     }
