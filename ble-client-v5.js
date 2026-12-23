@@ -146,8 +146,8 @@
     if(!dev&&rememberedDevices.length)dev=rememberedDevices.find(d=>d.gatt)||null;
     if(dev){try{wanted=true;await open();return true}catch(e){dev=null}}
     // Must be invoked synchronously from the upload button gesture on first-time pairing.
-    onStatus('กรุณาเลือก AlexMapX-Module ในหน้าต่าง Bluetooth...','connecting');
-    dev=await navigator.bluetooth.requestDevice({filters:[{name:'AlexMapX-Module'},{services:[SVC]}],optionalServices:[SVC]});
+    onStatus('กรุณาเลือก KTEC BLE ในหน้าต่าง Bluetooth...','connecting');
+    dev=await navigator.bluetooth.requestDevice({filters:[{name:'KTEC BLE'},{services:[SVC]}],optionalServices:[SVC]});
     dev.removeEventListener('gattserverdisconnected',lost);
     dev.addEventListener('gattserverdisconnected',lost);
     wanted=true;await open();return true;
@@ -209,14 +209,14 @@
   async function connect(eventCb,statusCb){
     if(eventCb)ble.onSnapshot=eventCb;if(statusCb)onStatus=statusCb;
     if(connected)return true;
-    onStatus('กำลังค้นหา AlexMapX-Module...','connecting');
+    onStatus('กำลังค้นหา KTEC BLE...','connecting');
     await ensureConnected();
   }
   async function open(){
     const gatt=await dev.gatt.connect(),svc=await gatt.getPrimaryService(SVC);
     tx=await svc.getCharacteristic(TX);rx=await svc.getCharacteristic(RX);
     tx.addEventListener('characteristicvaluechanged',receive);await tx.startNotifications();
-    connected=true;onStatus('เชื่อมต่อ Bluetooth แล้ว · '+(dev.name||'AlexMapX-Module'),'connected');
+    connected=true;onStatus('เชื่อมต่อ Bluetooth แล้ว · '+(dev.name||'KTEC BLE'),'connected');
   }
   async function lost(){
     connected=false;rx=null;tx=null;authPin=null;lastState=null;rawBytes=[];if(pending)pending.fail(new Error('Bluetooth หลุด'));
