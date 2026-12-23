@@ -284,7 +284,7 @@ function xdf(t,name){t=t.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');var x=new D
  for(i2=0;i2<FL.length;i2++){e2=FL[i2];d=ed(e2);if(!d||!d.t){sk.na++;continue}var mk=nm(tx(kid(e2,'mask')));if(isNaN(mk)){sk.na++;continue}
   out.push({n:tx(kid(e2,'title'))||('flag '+i2),cg:cat(e2)||'FLAGS',ds:tx(kid(e2,'description')),a:d.a,c:1,r:1,t:d.t,f:1,o:0,d:0,u:'bit',k:'f',mk:mk,xa:-1,ya:-1,x:1})}
  out.forEach(function(m){m.n=fth(m.n);m.cg=fth(m.cg);m.u=fth(m.u);m.ds=fth(m.ds);m.xu=fth(m.xu);m.yu=fth(m.yu)});
- MP=MP.filter(function(m){return!m.x}).concat(out);CUR=MP.length?MP.indexOf(out[0]):-1;if(CUR<0&&MP.length)CUR=0;XN=name.replace(/^.*[\\\/]/,'');XC=out.length;mst();SEL={};OP={};
+ out.forEach(axFix);MP=MP.filter(function(m){return!m.x}).concat(out);CUR=MP.length?MP.indexOf(out[0]):-1;if(CUR<0&&MP.length)CUR=0;XN=name.replace(/^.*[\\\/]/,'');XC=out.length;mst();SEL={};OP={};
  var sm=[];if(sk.nl)sm.push(sk.nl+' non-linear');if(sk.sz)sm.push(sk.sz+' unsupported size (32-bit/float)');if(sk.big)sm.push(sk.big+' too large');if(sk.na)sm.push(sk.na+' no address');
  ms('XDF: นำเข้า '+out.length+' ตาราง'+(sm.length?'  ข้าม: '+sm.join(', '):'')+(base?'  (base offset '+base+')':''),out.length?'ok':'warn');tab(0)}
 function ld(){var n=$('fs').value;if(!n){ms('No file selected','warn');return}ms('Loading '+n+' ...');
@@ -459,7 +459,7 @@ function atPop(){var m=MP[CUR],h='<option value=c>ค่า Target ด้าน�
  $('atm0').innerHTML=m?'ตารางที่จะปรับ: <b>'+E(m.n)+'</b> ('+m.c+'&times;'+m.r+')  &mdash; เปลี่ยนได้ที่แท็บ MAP':'ยังไม่ได้เลือกตาราง'}
 function atCalc(){var m=MP[CUR];if(!D||!m)return{e:'โหลดไฟล์ .bin และเลือกตารางน้ำมันในแท็บ MAP ก่อน'};if(!mok(m))return{e:'ตารางอยู่นอกไฟล์'};
  if(m.c<2||m.r<2)return{e:'ต้องเป็นตาราง 2 มิติ (RPM x TPS)'};if(!AFRD||!AFRD.m||!AFRD.m[1])return{e:'ยังไม่มีข้อมูล AFR จากเกจ'};
- var am=axAuto(m),xs=[],ys=[],c,r,mxv=function(a){return Math.max.apply(null,a)},mnv=function(a){return Math.min.apply(null,a)};for(c=0;c<m.c;c++)xs.push(ax(m,'x',c));for(r=0;r<m.r;r++)ys.push(ax(m,'y',r));
+ var am=axAuto(m);if(m.noT&&!(m.xa>=0&&m.ya>=0))return{e:'ยังหาแกน TPS ไม่เจอ (กด AXIS)'};var xs=[],ys=[],c,r,mxv=function(a){return Math.max.apply(null,a)},mnv=function(a){return Math.min.apply(null,a)};for(c=0;c<m.c;c++)xs.push(ax(m,'x',c));for(r=0;r<m.r;r++)ys.push(ax(m,'y',r));
  if(xs.concat(ys).some(function(v){return typeof v!='number'||isNaN(v)}))return{e:'แกนของตารางไม่ใช่ตัวเลข'};
  var G=AFRD,M=G.m[1],rb=G.rb[1],gs=G.rs||500,ga=G.ax,lo=atN('at_lo',9),hi=atN('at_hi',18),mp=atN('at_mx',8),db=atN('at_db',1),t1=atN('at_t1',14),t2=atN('at_t2',12.8),th=atN('at_th',70),
   tm=$('at_tm').value,TM=tm=='c'?null:MP[+tm],inv=$('at_inv').value=='1',os=$('at_sel').checked&&Object.keys(SEL).length>0,sm=$('at_sm').checked,fl=$('at_fl').checked,n=m.c*m.r;
@@ -542,7 +542,18 @@ function axFind(){var m=MP[CUR];if(!D||!m){return}var o=$('axc'),h='';
 var RPF=[1,50,25,100,12.5,0.25,10,0.5,2,31.25,40],TPF=[1,0.5,100/255,0.4,100/1023,100/1024,100/4095,0.25,0.1];
 function axHas(m,w){return(m[w+'a']!=null&&m[w+'a']>=0)||!!m[w+'l']}
 function axScale(mx,F,lo,hi){for(var i=0;i<F.length;i++)if(mx*F[i]>=lo&&mx*F[i]<=hi)return F[i];return 0}
-function axAuto(m,force){if(!D||!m||m.k=='f'||m.c<2||m.r<2||!mok(m)||(!force&&(m.at_try||axHas(m,'x')||axHas(m,'y'))))return'';if(gxMap(m)){m.at_try=1;mst();return'AXIS: อ่านจากตารางแกนในไฟล์ RPM 0x'+H(GX.r.a,6)+' · TPS 0x'+H(GX.t.a,6)}
+/* แกน X/Y ชี้ซ้อนกัน = ผิดแน่ : เก็บแกนรอบไว้ แล้วหาแกน TPS ใหม่ */
+function axFix(m){if(!D||!m||m.c<2||m.r<2||!(m.xa>=0&&m.ya>=0))return'';var K=18000/65536,
+ sp=function(w){var z=TY[axT(m,w)][0],s=m[w+'s']||z;return[m[w+'a'],m[w+'a']+((w=='x'?m.c:m.r)-1)*s+z]},X=sp('x'),Y=sp('y');
+ if(X[1]<=Y[0]||Y[1]<=X[0])return'';
+ var isR=function(w){var n=w=='x'?m.c:m.r,i,a,v=0;for(i=0;i<n;i++){a=axAd(m,w,i);if(a<0)return 0;v=rd(a,axT(m,w))*K;if(Math.abs(v-10*Math.round(v/10))>1)return 0}return v>=4500&&v<=20000};
+ var R_=(m.r>=m.c?['y','x']:['x','y']).filter(isR)[0];if(!R_)return'';var T=R_=='x'?'y':'x',S=sp(R_),n=T=='x'?m.c:m.r,best=null;
+ axCands(m,T).forEach(function(c){if(c.a<S[1]&&S[0]<c.a+c.n*c.s)return;var mx=rd(c.a+(n-1)*c.s,c.t);
+  TPF.concat([100/65536]).some(function(f){if(mx*f<60||mx*f>101)return false;var d=Math.abs(c.a-S[0]);if(!best||d<best.d)best={c:c,f:f,d:d};return true})});
+ m[R_+'f']=K;m[R_+'o']=0;m[R_+'u']='RPM';m.rx=R_;delete m[R_+'l'];delete m[T+'l'];
+ if(best){m[T+'a']=best.c.a;m[T+'t']=best.c.t;m[T+'s']=best.c.s;m[T+'f']=best.f;m[T+'o']=0;m[T+'u']='TPS %';m.noT=0}else{m[T+'a']=-1;m.noT=1}
+ mst();return best?'AXIS: แก้แกนซ้อนแล้ว TPS 0x'+H(best.c.a,6)+' (ตรวจค่าก่อนจูน)':'AXIS: ยังหาแกน TPS ไม่เจอ กด AXIS > FIND AXIS'}
+function axAuto(m,force){var fx=axFix(m);if(fx)return fx;if(!D||!m||m.k=='f'||m.c<2||m.r<2||!mok(m)||(!force&&(m.at_try||axHas(m,'x')||axHas(m,'y'))))return'';if(gxMap(m)){m.at_try=1;mst();return'AXIS: อ่านจากตารางแกนในไฟล์ RPM 0x'+H(GX.r.a,6)+' · TPS 0x'+H(GX.t.a,6)}
  m.at_try=1;
  var C={x:axCands(m,'x').slice(0,4),y:axCands(m,'y').slice(0,4)},B=null,N={x:m.c,y:m.r};
  [['x','y'],['y','x']].forEach(function(p){var Rw=p[0],Tw=p[1];C[Rw].forEach(function(r){var mr=rd(r.a+(N[Rw]-1)*r.s,r.t),fr=axScale(mr,RPF,4500,20000);if(!fr)return;
@@ -609,7 +620,7 @@ function lfix(){var m=MP[CUR];if(!D||!m||!(LV.fx&&LV.fx.i>=0)){ms('ยังไ�
  var x=LV.fx,s=TY[m.t][0],a=cad(m,x.i),mp=atN('at_mx',8),p=Math.max(-mp,Math.min(mp,x.p));
  if(Math.abs(p)<atN('at_db',1)){ms('AFR ใกล้เป้าแล้ว ไม่ต้องปรับ');return}
  push([[a,s]]);sv(m,a,gv(m,a)*(1+p/100));R();ms('ปรับช่องสด '+(p>=0?'+':'')+p.toFixed(1)+'% (AFR '+x.a.toFixed(1)+' -> เป้า '+x.t.toFixed(1)+') · UNDO ได้ · FLASH ก่อนทดสอบใหม่')}
-function lax(m){var X=[],Y=[],c,r;axAuto(m);var hx=m.xa>=0||m.xl,hy=m.ya>=0||m.yl;if(!hx&&!hy)return{e:'ยังไม่ได้ตั้งแกน RPM/TPS (กดปุ่ม AXIS)'};
+function lax(m){var X=[],Y=[],c,r;axAuto(m);if(m.noT&&!(m.xa>=0&&m.ya>=0))return{e:'ยังหาแกน TPS ไม่เจอ'};var hx=m.xa>=0||m.xl,hy=m.ya>=0||m.yl;if(!hx&&!hy)return{e:'ยังไม่ได้ตั้งแกน RPM/TPS (กดปุ่ม AXIS)'};
  for(c=0;c<m.c;c++)X.push(ax(m,'x',c));for(r=0;r<m.r;r++)Y.push(ax(m,'y',r));
  if(X.concat(Y).some(function(v){return typeof v!='number'||isNaN(v)}))return{e:'แกนไม่ใช่ตัวเลข'};
  var mx=function(a){return Math.max.apply(null,a)},sl=m.rx,rx=(sl=='x'||sl=='y')?sl:(mx(X)>=mx(Y)?'x':'y');return{rx:rx,X:X,Y:Y}}
