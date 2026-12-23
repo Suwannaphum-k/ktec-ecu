@@ -459,7 +459,7 @@ function atPop(){var m=MP[CUR],h='<option value=c>ค่า Target ด้าน�
  $('atm0').innerHTML=m?'ตารางที่จะปรับ: <b>'+E(m.n)+'</b> ('+m.c+'&times;'+m.r+')  &mdash; เปลี่ยนได้ที่แท็บ MAP':'ยังไม่ได้เลือกตาราง'}
 function atCalc(){var m=MP[CUR];if(!D||!m)return{e:'โหลดไฟล์ .bin และเลือกตารางน้ำมันในแท็บ MAP ก่อน'};if(!mok(m))return{e:'ตารางอยู่นอกไฟล์'};
  if(m.c<2||m.r<2)return{e:'ต้องเป็นตาราง 2 มิติ (RPM x TPS)'};if(!AFRD||!AFRD.m||!AFRD.m[1])return{e:'ยังไม่มีข้อมูล AFR จากเกจ'};
- var am=axAuto(m);if(m.noT&&!(m.xa>=0&&m.ya>=0))return{e:'ยังหาแกน TPS ไม่เจอ (กด AXIS)'};var xs=[],ys=[],c,r,mxv=function(a){return Math.max.apply(null,a)},mnv=function(a){return Math.min.apply(null,a)};for(c=0;c<m.c;c++)xs.push(ax(m,'x',c));for(r=0;r<m.r;r++)ys.push(ax(m,'y',r));
+ var am=axAuto(m);if(axNeed(m))return{e:axNeed(m)};var xs=[],ys=[],c,r,mxv=function(a){return Math.max.apply(null,a)},mnv=function(a){return Math.min.apply(null,a)};for(c=0;c<m.c;c++)xs.push(ax(m,'x',c));for(r=0;r<m.r;r++)ys.push(ax(m,'y',r));
  if(xs.concat(ys).some(function(v){return typeof v!='number'||isNaN(v)}))return{e:'แกนของตารางไม่ใช่ตัวเลข'};
  var G=AFRD,M=G.m[1],rb=G.rb[1],gs=G.rs||500,ga=G.ax,lo=atN('at_lo',9),hi=atN('at_hi',18),mp=atN('at_mx',8),db=atN('at_db',1),t1=atN('at_t1',14),t2=atN('at_t2',12.8),th=atN('at_th',70),
   tm=$('at_tm').value,TM=tm=='c'?null:MP[+tm],inv=$('at_inv').value=='1',os=$('at_sel').checked&&Object.keys(SEL).length>0,sm=$('at_sm').checked,fl=$('at_fl').checked,n=m.c*m.r;
@@ -490,10 +490,11 @@ function atShow(R_,pre){var s=R_.st,t=pre+(R_.am?R_.am+' · ':'')+R_.ai+' · ข
  $('ats').textContent=t;$('ats').className='m '+(R_.L.length?'ok':'warn');ATL=R_.L;atv()}
 function atGo(auto){var m=MP[CUR];if(!D||!m){$('ats').textContent='โหลดไฟล์ .bin และเลือกตารางน้ำมันในแท็บ MAP ก่อน';$('ats').className='m bad';return}
  $('ats').textContent='กำลังดึงข้อมูล AFR จากเกจ...';$('ats').className='m';
- fetch('/afr').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AFRD=j;var c=atCalc();if(c.e){$('ats').textContent=c.e;$('ats').className='m bad';ATL=null;atv();return}
-  if(auto)atDo(c);else atShow(c,'PREVIEW: ')}).catch(function(){$('ats').textContent='ดึงข้อมูล AFR จากเกจไม่ได้ (ต่อ WiFi เกจอยู่ไหม / ยังไม่เคยบันทึก AFR)';$('ats').className='m bad'})}
+ LV.hold=1;fetch('/afr?fresh=1').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){LV.hold=0;AFRD=j;var c=atCalc();if(c.e){$('ats').textContent=c.e;$('ats').className='m bad';ATL=null;atv();return}
+  if(auto)atDo(c);else atShow(c,'PREVIEW: ')}).catch(function(e){LV.hold=0;$('ats').textContent='ดึงข้อมูล AFR จากเกจไม่ได้: '+(e&&e.message||e)+' (ตรวจการเชื่อมต่อ / เคยบันทึก AFR หรือยัง)';$('ats').className='m bad'})}
 function atApply(){var c=atCalc();if(c.e){$('ats').textContent=c.e+(AFRD?'':' (กด FETCH + PREVIEW ก่อน)');$('ats').className='m bad';return}atDo(c)}
 function atDo(c){var m=MP[CUR],s=TY[m.t][0];if(!c.L.length){atShow(c,'ไม่มีช่องให้ปรับ: ');return}
+ if(m.tg&&!confirm('แกน TPS ของตารางนี้ระบบเดาเอง\n'+c.ai+'\nตรวจหัวตารางแล้วว่าถูกต้อง?'))return;
  push(c.L.map(function(x){return[cad(m,x.i),s]}));var ch_=0;
  c.L.forEach(function(x){var a=cad(m,x.i),b0=rd(a,m.t);sv(m,a,gv(m,a)*(1+x.p/100));if(rd(a,m.t)!=b0)ch_++});
  var t='AUTO TUNE: '+(c.am?c.am+' · ':'')+c.ai+' · ปรับจริง '+ch_+' ช่อง จาก '+c.L.length+' ช่องที่คำนวณ (ค่าที่ต่างน้อยกว่า 1 หน่วยดิบถูกปัดทิ้ง) · UNDO ได้ · ก่อนขี่รอบถัดไปให้ FLASH แล้วกด CLEAR AFR LOG';
@@ -526,7 +527,7 @@ function axOpen(){var m=MP[CUR];if(!m){return}['x','y'].forEach(function(w){var 
  $('ax'+w).value=(A==null||A<0)?'':H(A,6);$('at'+w).value=axT(m,w);$('af'+w).value=axF(m,w);$('ao'+w).value=axO(m,w);$('as'+w).value=m[w+'s']||0;$('a_'+w+'n').textContent=(w=='x'?m.c:m.r)+' ค่า'});
  $('a_rx').value=m.rx||'a'}
 function axSave(){var m=MP[CUR];if(!m)return;['x','y'].forEach(function(w){var a=$('ax'+w).value.trim(),A=a===''?-1:parseInt(a,16);if(isNaN(A))A=-1;
- m[w+'a']=A;m[w+'t']=$('at'+w).value;m[w+'f']=parseFloat($('af'+w).value)||1;m[w+'o']=parseFloat($('ao'+w).value)||0;m[w+'s']=Math.max(0,parseInt($('as'+w).value)||0);if(A>=0)delete m[w+'l']});
+ m[w+'a']=A;m[w+'t']=$('at'+w).value;m[w+'f']=parseFloat($('af'+w).value)||1;m[w+'o']=parseFloat($('ao'+w).value)||0;m[w+'s']=Math.max(0,parseInt($('as'+w).value)||0);if(A>=0)delete m[w+'l']});delete m.tg;
  m.rx=$('a_rx').value;var r=lax(m);if(!r.e){m[r.rx+'u']='RPM';m[r.rx=='x'?'yu':'xu']='TPS %'}mst();R();$('axm').textContent='บันทึกแกนแล้ว';$('axm').className='m ok'}
 function axCands(m,w){var n=w=='x'?m.c:m.r,L=[],K=[],mz=m.c*m.r*TY[m.t][0],lo=Math.max(0,m.a-6144),hi=Math.min(D.length,m.a+mz+6144);if(n<2)return K;
  ['u8','u16l','u16b'].forEach(function(t){var s=TY[t][0],a,k,v,pv,ok,mx;for(a=lo;a+n*s<=hi;a++){ok=1;pv=-1;mx=0;for(k=0;k<n;k++){v=rd(a+k*s,t);if(v<=pv||v>=(s==1?255:65535)){ok=0;break}pv=v;mx=v}
@@ -553,7 +554,19 @@ function axFix(m){if(!D||!m||m.c<2||m.r<2||!(m.xa>=0&&m.ya>=0))return'';var K=18
  m[R_+'f']=K;m[R_+'o']=0;m[R_+'u']='RPM';m.rx=R_;delete m[R_+'l'];delete m[T+'l'];
  if(best){m[T+'a']=best.c.a;m[T+'t']=best.c.t;m[T+'s']=best.c.s;m[T+'f']=best.f;m[T+'o']=0;m[T+'u']='TPS %';m.noT=0}else{m[T+'a']=-1;m.noT=1}
  mst();return best?'AXIS: แก้แกนซ้อนแล้ว TPS 0x'+H(best.c.a,6)+' (ตรวจค่าก่อนจูน)':'AXIS: ยังหาแกน TPS ไม่เจอ กด AXIS > FIND AXIS'}
-function axAuto(m,force){var fx=axFix(m);if(fx)return fx;if(!D||!m||m.k=='f'||m.c<2||m.r<2||!mok(m)||(!force&&(m.at_try||axHas(m,'x')||axHas(m,'y'))))return'';if(gxMap(m)){m.at_try=1;mst();return'AXIS: อ่านจากตารางแกนในไฟล์ RPM 0x'+H(GX.r.a,6)+' · TPS 0x'+H(GX.t.a,6)}
+/* ป้ายแกนใน XDF ที่เป็นแค่เลขลำดับ 0,1,2.. ไม่ใช่ค่าแกนจริง */
+function axPh(m,w){var L=m[w+'l'],n=w=='x'?m.c:m.r,i;if(!L||m[w+'a']>=0||n<2)return false;for(i=0;i<n;i++)if(L[i]==null||+L[i]!==i)return false;return true}
+function axNeed(m){return axHas(m,'x')&&axHas(m,'y')?'':'ยังไม่มีแกนคันเร่ง/รอบครบ: กด AXIS > FIND AXIS หรือ EDIT X VALUES ใส่ค่า TPS % จริง'}
+/* มีแกนรอบอยู่แล้วแกนเดียว: หาแกน TPS ให้อีกด้าน (ตารางแกนที่ตั้งไว้ก่อน แล้วค่อยเดาจากข้อมูลใกล้ตาราง) */
+function axTpsOnly(m){if(axHas(m,'x')==axHas(m,'y'))return'';var T=axHas(m,'x')?'y':'x',R_=T=='x'?'y':'x',n=T=='x'?m.c:m.r,i,mx=0,v;
+ for(i=0;i<(R_=='x'?m.c:m.r);i++){v=ax(m,R_,i);if(v>mx)mx=v}if(mx<1500)return'';
+ var g=GX.t,hit=null;if(g&&g.n==n&&g.a+n*TY[g.t][0]<=D.length)hit={a:g.a,t:g.t,f:g.f,o:g.o,s:0,gs:0};
+ else axCands(m,T).some(function(c){var top=rd(c.a+(n-1)*c.s,c.t),f=axScale(top,TPF,60,101);if(f)hit={a:c.a,t:c.t,f:f,o:0,s:c.s,gs:1};return !!f});
+ if(!hit)return'';m[T+'a']=hit.a;m[T+'t']=hit.t;m[T+'f']=hit.f;m[T+'o']=hit.o;m[T+'s']=hit.s;delete m[T+'l'];m[T+'u']='TPS %';m.rx=R_;m.noT=0;m.tg=hit.gs;mst();
+ return'AXIS: TPS 0x'+H(hit.a,6)+(hit.gs?' (เดาอัตโนมัติ ตรวจค่าหัวตารางก่อนจูน)':'')}
+function axAuto(m,force){var fx=axFix(m);if(fx)return fx;
+ if(D&&m&&m.k!='f'&&m.c>1&&m.r>1&&mok(m)){var ph=0;['x','y'].forEach(function(w){if(axPh(m,w)){delete m[w+'l'];ph=1}});if(ph){delete m.at_try;mst()}var one=axTpsOnly(m);if(one)return one}
+ if(!D||!m||m.k=='f'||m.c<2||m.r<2||!mok(m)||(!force&&(m.at_try||axHas(m,'x')||axHas(m,'y'))))return'';if(gxMap(m)){m.at_try=1;mst();return'AXIS: อ่านจากตารางแกนในไฟล์ RPM 0x'+H(GX.r.a,6)+' · TPS 0x'+H(GX.t.a,6)}
  m.at_try=1;
  var C={x:axCands(m,'x').slice(0,4),y:axCands(m,'y').slice(0,4)},B=null,N={x:m.c,y:m.r};
  [['x','y'],['y','x']].forEach(function(p){var Rw=p[0],Tw=p[1];C[Rw].forEach(function(r){var mr=rd(r.a+(N[Rw]-1)*r.s,r.t),fr=axScale(mr,RPF,4500,20000);if(!fr)return;
@@ -620,7 +633,7 @@ function lfix(){var m=MP[CUR];if(!D||!m||!(LV.fx&&LV.fx.i>=0)){ms('ยังไ�
  var x=LV.fx,s=TY[m.t][0],a=cad(m,x.i),mp=atN('at_mx',8),p=Math.max(-mp,Math.min(mp,x.p));
  if(Math.abs(p)<atN('at_db',1)){ms('AFR ใกล้เป้าแล้ว ไม่ต้องปรับ');return}
  push([[a,s]]);sv(m,a,gv(m,a)*(1+p/100));R();ms('ปรับช่องสด '+(p>=0?'+':'')+p.toFixed(1)+'% (AFR '+x.a.toFixed(1)+' -> เป้า '+x.t.toFixed(1)+') · UNDO ได้ · FLASH ก่อนทดสอบใหม่')}
-function lax(m){var X=[],Y=[],c,r;axAuto(m);if(m.noT&&!(m.xa>=0&&m.ya>=0))return{e:'ยังหาแกน TPS ไม่เจอ'};var hx=m.xa>=0||m.xl,hy=m.ya>=0||m.yl;if(!hx&&!hy)return{e:'ยังไม่ได้ตั้งแกน RPM/TPS (กดปุ่ม AXIS)'};
+function lax(m){var X=[],Y=[],c,r;axAuto(m);if(axNeed(m))return{e:axNeed(m)};
  for(c=0;c<m.c;c++)X.push(ax(m,'x',c));for(r=0;r<m.r;r++)Y.push(ax(m,'y',r));
  if(X.concat(Y).some(function(v){return typeof v!='number'||isNaN(v)}))return{e:'แกนไม่ใช่ตัวเลข'};
  var mx=function(a){return Math.max.apply(null,a)},sl=m.rx,rx=(sl=='x'||sl=='y')?sl:(mx(X)>=mx(Y)?'x':'y');return{rx:rx,X:X,Y:Y}}
@@ -661,7 +674,10 @@ function lsel(){if(!(LV.sc>=0))return;SEL={};SEL[LV.sc]=1;AN=LV.sc;CU=LV.sc;ps()
 function ltr(){LV.tr=LV.tr?0:1;$('lv_tr').textContent='TRAIL: '+(LV.tr?'ON':'OFF');if(!LV.tr)CE.forEach(function(e){e.classList.remove('lt1','lt2','lt3')});else{LV.pf=null;LV.k='';lvp()}}
 function lclr(){LV.vis={};LV.li=-1;LV.pf=null;CE.forEach(function(e){e.classList.remove('lt1','lt2','lt3')})}
 function lvt(){clearTimeout(LV.t);if(!LV.on)return;if(document.hidden){LV.t=setTimeout(lvt,500);return}
- fetch('/lv',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){TCAL=j.c;lvs({rpm:+j.r||0,tps:+j.t||0,w:+j.w||0,afr:+j.a||0,fa:!!(j.k&2),ok:!!(j.k&1)})}).then(function(){LV.t=setTimeout(lvt,50)},function(){lw('LIVE: ต่อเกจไม่ได้ (เปิดหน้านี้จากเกจ 192.168.4.1/tune)');LV.t=setTimeout(lvt,600)})}
+ if(LV.hold){LV.t=setTimeout(lvt,300);return}
+ var get=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.json()})},ble=window.KtecBle&&KtecBle.isConnected;
+ get('/lv').then(function(j){TCAL=j.c;if(j.k&1)return{rpm:+j.r||0,tps:+j.t||0,w:+j.w||0,afr:+j.a||0,fa:!!(j.k&2),ok:true};
+  return get('/s').then(function(s){var v=s.v||[],k=s.ok||[];return{rpm:+v[0]||0,tps:+v[1]||0,w:0,afr:+v[3]||0,fa:!!k[3],ok:s.l==1&&!!k[0]&&!!k[1]}})}).then(lvs).then(function(){LV.t=setTimeout(lvt,ble?150:50)},function(){lw('LIVE: ต่อเกจไม่ได้ (เปิดหน้านี้จากเกจ 192.168.4.1/tune)');LV.t=setTimeout(lvt,600)})}
 function slv(){LV.on=LV.on?0:1;$('blv').textContent='LIVE: '+(LV.on?'ON':'OFF');$('blv').className=(LV.on?'on':'g')+' sm';LV.mk=null;LV.k='';
  if(LV.on){lvt();if(!LV.raf)LV.raf=requestAnimationFrame(lvf)}else{clearTimeout(LV.t);lw('');lvp()}}
 

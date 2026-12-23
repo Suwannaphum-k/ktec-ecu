@@ -80,6 +80,7 @@
     }
     if(!m||m.id!==id||m.seq!==seq||m.got+body.length>m.len){delete parts[kind];return;}
     m.buf.set(body,m.got);m.got+=body.length;m.seq=(m.seq+1)&255;
+    if(kind===2&&pending&&pending.id===id)pending.touch();
     if(!(flags&2))return;
     delete parts[kind];if(m.got!==m.len)return;
     if(kind===2&&pending&&pending.id===id)pending.done(m.buf);
@@ -111,8 +112,8 @@
       const head=enc.encode(method+' '+path+'\n'),msg=new Uint8Array(head.length+(body?body.length:0));
       msg.set(head);if(body)msg.set(body,head.length);
       const end=()=>{clearTimeout(timer);if(pending&&pending.id===id)pending=null};
-      const timer=setTimeout(()=>{end();reject(new Error('ESP32 ไม่ตอบ'))},10000);
-      pending={id,done(buf){end();if(buf.length<2)return reject(new Error('คำตอบ BLE เสีย'));
+      let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>{end();reject(new Error('ESP32 ไม่ตอบ'))},10000)};arm();
+      pending={id,touch:arm,done(buf){end();if(buf.length<2)return reject(new Error('คำตอบ BLE เสีย'));
         const status=buf[0]|(buf[1]<<8),data=buf.slice(2);
         resolve({ok:status>=200&&status<300,status,text:async()=>dec.decode(data),json:async()=>JSON.parse(dec.decode(data)),arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)});
       },fail(err){end();reject(err)}};
@@ -135,6 +136,7 @@
     return Promise.resolve(out(afrText));
   }
   function bleFetch(path,opt={}){
+    if(path==='/afr?fresh=1'){afrText=null;return afrFetch()}
     if(path==='/afr')return afrFetch();
     // a command may change the table: drop the cached copy
     if(path.startsWith('/c?')){gen++;afrText=null;afrJob=null;return queued(path,opt).finally(()=>{gen++;afrText=null;afrJob=null})}
